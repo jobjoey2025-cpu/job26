@@ -35,6 +35,15 @@
       <q-card-actions align="center">
         <q-btn flat icon="arrow_back" label="返回" @click="goBack" />
       </q-card-actions>
+      <pre>
+        修改可以從 GAS https://script.goog....W188/exec
+        中去除 "/exec" 找到 "2208" 修改
+        在部署中 "測試部署作業" 預覽修改
+        新增部屬 連結網址 會變 \ Quasar 要一併修改
+        https://www.quasar-cn.cn/
+      </pre>
+
+
     </q-card>
   </q-page>
 </template>
