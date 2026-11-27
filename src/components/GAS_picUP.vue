@@ -43,7 +43,9 @@ import { useRouter } from "vue-router";
 const router = useRouter();
 
 const GAS_URL =
-  "https://script.google.com/macros/s/AKfycbzJ_d-j6Z_kxKvp7RNu_93yuueqZwiFoNfzm0FI_GR0SM9Av9bwwLRz0p3ZHkEYOE-j/exec";
+  // "https://script.google.com/macros/s/AKfycbzJ_d-j6Z_kxKvp7RNu_93yuueqZwiFoNfzm0FI_GR0SM9Av9bwwLRz0p3ZHkEYOE-j/exec";
+  "https://script.google.com/macros/s/AKfycby1eJNpxdvMWMF92otQYnS-cUJwy9IfKmbjCpxU4G-0HjS-G3pEqEMJTE2el8EW188/exec";
+
 
 function openUpload() {
   window.open(GAS_URL, "_blank", "width=520,height=620");

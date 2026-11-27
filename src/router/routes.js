@@ -4,7 +4,9 @@ const routes = [
   {
     path: '/',
     // component: () => import('layouts/MainLayout.vue'),
+    // component: () => import('layouts/0903.vue'),
     component: () => import('layouts/0903.vue'),
+
 
     // component: () => import('layouts/mechanism.vue'),
 
