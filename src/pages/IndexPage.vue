@@ -1,14 +1,16 @@
 <template>
-  <q-page class="flex flex-center" style="min-height: 5vh">
+  <!-- <q-page class="flex flex-center" style="min-height: 5vh">
     <profileCard />
-  </q-page>
-  <br><br></br>
+  </q-page> -->
+  <!-- <br><br></br> -->
   <!-- <bannerWhoAmI />
   <bannerService />
   <bannerExperience />
   <bannerBLG /> -->
-  <timeCurve />
+  <!-- <timeCurve /> -->
 
+
+  <GAS_picUP />
 
   <!-- <p>IndexPage</p> -->
   <q-btn flat color="white" label="Link test.vue" :to="{ name: 'test' }" />
@@ -17,7 +19,10 @@
 </template>
 
 <script setup>
-import profileCard from "src/components/profileCard.vue";
+// component: () => import('components/diary.vue'),
+import GAS_picUP from 'src/components/GAS_picUP.vue';
+
+// import profileCard from "src/components/profileCard.vue";
 import timeCurve from "components/timeCurve.vue";
 import bannerWhoAmI from "components/bannerWhoAmI.vue";
 import bannerService from "components/bannerService.vue";

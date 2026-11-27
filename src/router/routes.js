@@ -4,10 +4,9 @@ const routes = [
   {
     path: '/',
     // component: () => import('layouts/MainLayout.vue'),
-    // component: () => import('layouts/0903.vue'),
     component: () => import('layouts/0903.vue'),
-
-
+    // component: () => import('components/diary.vue'),
+    // component: () => import('layouts/GAS_picUP2.vue'),
     // component: () => import('layouts/mechanism.vue'),
 
     children: [
