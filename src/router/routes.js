@@ -141,8 +141,11 @@ const routes = [
       { path: 'YTcontinue', component: () => import('components/YTcontinue.vue'), name: 'YTcontinue' },
       { path: 'laundry', component: () => import('components/laundry.vue'), name: 'laundry' },
       { path: 'voice_equip', component: () => import('components/voice_equip.vue'), name: 'voice_equip' },
-      { path: 'diary', component: () => import('components/diary.vue'), name: 'diary' },
 
+
+      { path: 'diary', component: () => import('components/diary.vue'), name: 'diary' },
+      { path: 'PCIe', component: () => import('components/PCIe.vue'), name: 'PCIe' },
+      { path: 'mortgage', component: () => import('components/mortgage.vue'), name: 'mortgage' },
 
 
       // joey 快速管道 ------

@@ -1,765 +1,641 @@
 <template>
-  <q-page class="si-report-page">
-    <div class="page-shell">
-      <header class="report-header">
+  <q-page class="q-pa-md bg-grey-2">
+    <div class="page-wrap">
+      <div class="row items-center justify-between q-mb-md">
         <div>
-          <div class="eyebrow">訊號完整性 · 規格符合性儀表板</div>
-          <h1>PCIe Gen5 M.2 訊號完整性符合性報告</h1>
-          <p class="subtitle">PCI Express M.2 規格版本 · Revision 5.0 · Version 0.7</p>
-        </div>
-        <div class="header-actions">
-          <q-badge color="blue-1" text-color="blue-9" label="32.0 GT/s" />
-          <q-badge color="grey-3" text-color="grey-9" label="85 Ω 差動參考阻抗" />
-          <q-btn outline color="primary" icon="file_download" label="匯出報告摘要" @click="exportSummary" />
-        </div>
-      </header>
-
-      <q-banner class="notice-banner" rounded>
-        <template #avatar><q-icon name="info" color="blue-8" /></template>
-        <div class="text-weight-medium">報告範本／示意數值</div>
-        <div class="text-caption">
-          目前尚未載入 DUT 量測檔案。圖表顯示的是可編輯的範例資料，不可視為實際符合性結果。請在正式簽核前，確認 Version 0.7 的正確規格限制與客戶要求。
-        </div>
-      </q-banner>
-
-      <section class="overview-grid">
-        <q-card v-for="item in overview" :key="item.id" flat bordered class="overview-card">
-          <q-card-section>
-            <div class="overview-top">
-              <span class="overview-number">{{ item.id }}</span>
-              <q-icon :name="item.icon" size="22px" color="primary" />
-            </div>
-            <div class="overview-title">{{ item.title }}</div>
-            <div class="overview-value">{{ item.value }}</div>
-            <div class="overview-caption">{{ item.caption }}</div>
-          </q-card-section>
-        </q-card>
-      </section>
-
-      <section class="section-heading">
-        <div>
-          <div class="eyebrow">符合性審查</div>
-          <h2>五項訊號完整性要求</h2>
-        </div>
-        <q-select
-          v-model="selectedDut"
-          dense outlined emit-value map-options
-          :options="dutOptions"
-          label="DUT／測試範圍"
-          class="scope-select"
-        />
-      </section>
-
-      <q-card flat bordered class="summary-card">
-        <q-card-section class="row items-center justify-between q-pb-sm">
-          <div>
-            <div class="text-h6">客戶需求比對</div>
-            <div class="text-caption text-grey-7">輸入客戶允收條件與 DUT 結果，以計算裕量及判定狀態。</div>
+          <div class="text-overline text-primary">
+            PERSONAL FINANCE / HOME LOAN
           </div>
-          <q-badge color="orange-1" text-color="orange-10">等待實際數據</q-badge>
-        </q-card-section>
-        <q-separator />
-        <q-markup-table flat separator="horizontal" class="compliance-table">
-          <thead>
-            <tr>
-              <th class="text-left">SI 項目</th>
-              <th class="text-left">參考值／規格要求</th>
-              <th class="text-left">最差結果</th>
-              <th class="text-left">裕量</th>
-              <th class="text-left">判定</th>
-              <th class="text-left">圖表</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in complianceRows" :key="row.id">
-              <td>
-                <div class="item-name">{{ row.name }}</div>
-                <div class="text-caption text-grey-7">{{ row.parameter }}</div>
-              </td>
-              <td>{{ row.requirement }}</td>
-              <td class="numeric">{{ row.result }}</td>
-              <td class="numeric">{{ row.margin }}</td>
-              <td><q-badge :color="statusColor(row.status)" :text-color="statusTextColor(row.status)">{{ statusLabel(row.status) }}</q-badge></td>
-              <td><q-btn flat dense color="primary" icon="show_chart" label="查看圖表" @click="scrollTo(row.chartId)" /></td>
-            </tr>
-          </tbody>
-        </q-markup-table>
-      </q-card>
-
-      <section class="section-heading q-mt-xl">
-        <div>
-          <div class="eyebrow">量測／計算數據</div>
-          <h2>SI 圖表與規格限值判定</h2>
+          <div class="text-h4 text-weight-bold">蘇澳老屋房貸規劃</div>
+          <div class="text-caption text-grey-7">
+            目標：貸款 300 萬｜30 年期｜月付不超過 NT$12,000
+          </div>
         </div>
-        <q-badge color="grey-2" text-color="grey-9">示意資料</q-badge>
-      </section>
-
-      <div class="plots-grid">
-        <q-card flat bordered class="plot-card" id="impedance">
-          <q-card-section>
-            <div class="plot-title-row">
-              <div>
-                <div class="plot-title">01 · 連接器差動阻抗</div>
-                <div class="plot-subtitle">TDR 阻抗曲線 · Zdiff 與位置關係</div>
-              </div>
-              <q-badge color="blue-1" text-color="blue-9">Ω</q-badge>
-            </div>
-            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="差動阻抗示意圖">
-              <ChartGrid :min="60" :max="100" :ticks="[60,70,80,90,100]" :labels="['0','25','50','75','100']" />
-              <line x1="48" :y1="chartY(85,60,100)" x2="598" :y2="chartY(85,60,100)" class="target-line" />
-              <polyline :points="polyline(impedanceData, 60, 100)" class="data-line blue-line" />
-              <text x="600" :y="chartY(85,60,100)-7" text-anchor="end" class="chart-label">85 Ω 參考值</text>
-              <text x="320" y="243" text-anchor="middle" class="axis-label">連接器路徑位置（示意）</text>
-              <text x="12" y="16" class="axis-label">Zdiff (Ω)</text>
-            </svg>
-            <div class="metric-row">
-              <Metric label="範例最小值" value="78 Ω" />
-              <Metric label="範例最大值" value="85 Ω" />
-              <Metric label="客戶允收範圍" value="TBD" />
-            </div>
-            <div class="plot-note">85 Ω 為相關 S 參數要求所使用的差動參考阻抗。TDR 阻抗容許範圍仍須依適用規格條文或客戶要求確認。</div>
-          </q-card-section>
-        </q-card>
-
-        <q-card flat bordered class="plot-card" id="insertion-loss">
-          <q-card-section>
-            <div class="plot-title-row">
-              <div>
-                <div class="plot-title">02 · 差動插入損耗</div>
-                <div class="plot-subtitle">Sdd21 與頻率關係</div>
-              </div>
-              <q-badge color="blue-1" text-color="blue-9">dB</q-badge>
-            </div>
-            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="插入損耗示意圖">
-              <ChartGrid :min="-5" :max="0" :ticks="[-5,-4,-3,-2,-1,0]" :labels="['0','4','8','12','16','20','24']" />
-              <polyline :points="polyline(ilData, -5, 0)" class="data-line blue-line" />
-              <text x="320" y="243" text-anchor="middle" class="axis-label">頻率（GHz）</text>
-              <text x="12" y="16" class="axis-label">Sdd21 (dB)</text>
-            </svg>
-            <div class="metric-row">
-              <Metric label="範例 @ 16 GHz" value="-1.4 dB" />
-              <Metric label="範例 @ 24 GHz" value="-2.3 dB" />
-              <Metric label="V0.7 規格限值" value="待確認" />
-            </div>
-            <div class="plot-note">Sdd21 以負值表示傳輸損耗。應將實測曲線與指定版本的 DDIL 限值比較，不可直接以後續版本的規格遮罩取代。</div>
-          </q-card-section>
-        </q-card>
-
-        <q-card flat bordered class="plot-card" id="return-loss">
-          <q-card-section>
-            <div class="plot-title-row">
-              <div>
-                <div class="plot-title">03 · 差動回波損耗（DDRL）</div>
-                <div class="plot-subtitle">Sdd11／Sdd22 與頻率關係 · Figure 6-21</div>
-              </div>
-              <q-badge color="blue-1" text-color="blue-9">dB</q-badge>
-            </div>
-            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="差動回波損耗限值與示意結果">
-              <ChartGrid :min="-25" :max="0" :ticks="[-25,-20,-15,-10,-5,0]" :labels="['0','4','8','12','16','20','24']" />
-              <polyline :points="polyline(ddrlLimitData, -25, 0)" class="data-line red-line" />
-              <polyline :points="polyline(ddrlExampleData, -25, 0)" class="data-line blue-line" />
-              <text x="320" y="243" text-anchor="middle" class="axis-label">頻率（GHz）</text>
-              <text x="12" y="16" class="axis-label">回波損耗（dB）</text>
-            </svg>
-            <div class="legend"><span class="legend-red"></span> V0.7 規格限值 <span class="legend-blue"></span> DUT 範例</div>
-            <div class="metric-row">
-              <Metric label="16 GHz 規格限值" value="-10 dB" />
-              <Metric label="24 GHz 規格限值" value="-3 dB" />
-              <Metric label="範例最差裕量" value="0.5 dB" />
-            </div>
-            <div class="formula-box">f ≤ 16 GHz: −20 + 0.625f dB<br>16 &lt; f ≤ 24 GHz: −24 + 0.875f dB</div>
-          </q-card-section>
-        </q-card>
-
-        <q-card flat bordered class="plot-card" id="next">
-          <q-card-section>
-            <div class="plot-title-row">
-              <div>
-                <div class="plot-title">04 · 差動近端串音（DDNEXT）</div>
-                <div class="plot-subtitle">功率總和串音與頻率關係 · Figure 6-22</div>
-              </div>
-              <q-badge color="blue-1" text-color="blue-9">dB</q-badge>
-            </div>
-            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="差動近端串音限值與示意結果">
-              <ChartGrid :min="-55" :max="-25" :ticks="[-55,-50,-45,-40,-35,-30,-25]" :labels="['0','4','8','12','16','20','24']" />
-              <polyline :points="polyline(nextLimitData, -55, -25)" class="data-line red-line" />
-              <polyline :points="polyline(nextExampleData, -55, -25)" class="data-line blue-line" />
-              <text x="320" y="243" text-anchor="middle" class="axis-label">頻率（GHz）</text>
-              <text x="12" y="16" class="axis-label">DDNEXT（dB）</text>
-            </svg>
-            <div class="legend"><span class="legend-red"></span> V0.7 規格限值 <span class="legend-blue"></span> 功率總和範例</div>
-            <div class="metric-row">
-              <Metric label="16 GHz 以下規格限值" value="&lt; −40 dB" />
-              <Metric label="24 GHz 規格限值" value="−33.33 dB" />
-              <Metric label="ccICNNEXT" value="≤ 250 μV" />
-            </div>
-            <div class="formula-box">f ≤ 16 GHz: &lt; −40 dB<br>16 &lt; f ≤ 24 GHz: (5/6)f − 53.33 dB</div>
-            <div class="plot-note">功率總和須納入所有相鄰差動訊號對，包括連接器另一側的相鄰訊號對。若未符合頻率域 DDNEXT 要求，則依規格進一步評估 ccICNNEXT。</div>
-          </q-card-section>
-        </q-card>
-
-        <q-card flat bordered class="plot-card plot-card-wide" id="skew">
-          <q-card-section>
-            <div class="plot-title-row">
-              <div>
-                <div class="plot-title">05 · 差動對內偏斜（差動對內偏斜）</div>
-                <div class="plot-subtitle">各差動訊號對的 P／N 傳播延遲差</div>
-              </div>
-              <q-badge color="blue-1" text-color="blue-9">ps</q-badge>
-            </div>
-            <div class="skew-chart">
-              <div v-for="pair in skewData" :key="pair.name" class="skew-row">
-                <div class="skew-name">{{ pair.name }}</div>
-                <div class="skew-track">
-                  <div class="skew-bar" :style="{ width: `${Math.min(pair.skew / 3 * 100, 100)}%` }"></div>
-                  <div class="skew-limit" :style="{ left: `${skewLimit / 3 * 100}%` }"></div>
-                </div>
-                <div class="skew-value">{{ pair.skew.toFixed(1) }} ps</div>
-                <q-badge :color="pair.skew <= skewLimit ? 'green-1' : 'red-1'" :text-color="pair.skew <= skewLimit ? 'green-9' : 'red-9'">
-                  {{ pair.skew <= skewLimit ? 'PASS' : 'FAIL' }}
-                </q-badge>
-              </div>
-              <div class="skew-axis"><span>0 ps</span><span>1 ps</span><span>2 ps</span><span>3 ps</span></div>
-            </div>
-            <div class="metric-row">
-              <Metric label="適用 BGA 安裝方式" :value="selectedBgaLabel" />
-              <Metric label="最大允許值" :value="`${skewLimit} ps`" />
-              <Metric label="範例最差值" value="2.5 ps" />
-            </div>
-            <div class="plot-note">依 Page 255：直接焊接式 BGA 最大 1 ps；安裝於 M.2 擴充卡 的 BGA 最大 2 ps。規格要求透過設計達成，無須量測。</div>
-          </q-card-section>
-        </q-card>
+        <q-chip color="primary" text-color="white" icon="flag">規劃中</q-chip>
       </div>
 
-      <section class="section-heading q-mt-xl">
-        <div>
-          <div class="eyebrow">專案設定</div>
-          <h2>客戶／DUT 基本資料</h2>
+      <q-banner rounded class="bg-blue-1 text-blue-grey-10 q-mb-md">
+        <template #avatar><q-icon name="lightbulb" color="primary" /></template>
+        核心策略：先取得銀行對老屋與土地的預估鑑價及年限評估，再正式送件；保留現金，之後視收入逐年提前還本金。
+      </q-banner>
+
+      <div class="row q-col-gutter-md q-mb-md">
+        <div v-for="item in summary" :key="item.label" class="col-6 col-md-3">
+          <q-card flat bordered class="full-height">
+            <q-card-section>
+              <div class="text-caption text-grey-7">{{ item.label }}</div>
+              <div class="text-h5 text-weight-bold q-mt-xs">
+                {{ item.value }}
+              </div>
+              <div class="text-caption text-grey-6">{{ item.note }}</div>
+            </q-card-section>
+          </q-card>
         </div>
-      </section>
-      <q-card flat bordered class="setup-card">
-        <q-card-section class="setup-grid">
-          <q-select v-model="bgaType" outlined dense emit-value map-options label="BGA 安裝方式" :options="bgaOptions" />
-          <q-select v-model="reference" outlined dense emit-value map-options label="差動參考阻抗" :options="referenceOptions" />
-          <q-input v-model="customerName" outlined dense label="客戶／專案" placeholder="請輸入客戶或專案名稱" />
-          <q-input v-model="dutName" outlined dense label="DUT／連接器料號" placeholder="請輸入 DUT 識別資訊" />
-          <q-input v-model="boardRevision" outlined dense label="PCB 版本" placeholder="例如：Rev A" />
-          <q-input v-model="testDate" outlined dense type="date" label="測試日期" />
-        </q-card-section>
-        <q-card-section class="q-pt-none">
-          <q-input v-model="notes" outlined type="textarea" autogrow label="審查備註／偏差說明" placeholder="請記錄客戶專屬限值、測試治具資訊、校正及去嵌入備註……" />
+      </div>
+
+      <q-card flat bordered class="q-mb-md">
+        <q-card-section>
+          <div class="text-h6 text-weight-bold">房貸月付試算</div>
+          <div class="text-caption text-grey-7">
+            本息平均攤還；依貸款金額、年限與年利率即時計算。
+          </div>
+          <div class="row q-col-gutter-lg q-mt-sm">
+            <div class="col-12 col-md-4">
+              <div class="row justify-between">
+                <span>貸款金額</span><b>{{ money(principal) }}</b>
+              </div>
+              <q-slider
+                v-model="principal"
+                :min="2000000"
+                :max="4000000"
+                :step="100000"
+                label
+                color="primary"
+              />
+              <div class="row justify-between text-caption text-grey-6">
+                <span>200 萬</span><span>400 萬</span>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="row justify-between">
+                <span>貸款年限</span><b>{{ years }} 年</b>
+              </div>
+              <q-slider
+                v-model="years"
+                :min="10"
+                :max="30"
+                :step="1"
+                label
+                color="primary"
+              />
+              <div class="row justify-between text-caption text-grey-6">
+                <span>10 年</span><span>30 年</span>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="row justify-between">
+                <span>年利率</span><b>{{ rate.toFixed(2) }}%</b>
+              </div>
+              <q-slider
+                v-model="rate"
+                :min="1.5"
+                :max="4"
+                :step="0.05"
+                label
+                color="primary"
+              />
+              <div class="row justify-between text-caption text-grey-6">
+                <span>1.5%</span><span>4.0%</span>
+              </div>
+            </div>
+          </div>
+          <q-separator class="q-my-md" />
+          <div class="row items-center q-col-gutter-md">
+            <div class="col-12 col-md-4">
+              <div class="text-caption text-grey-7">預估每月本息</div>
+              <div
+                class="text-h4 text-weight-bold"
+                :class="
+                  monthlyPayment <= 12000 ? 'text-positive' : 'text-negative'
+                "
+              >
+                {{ money(monthlyPayment) }}
+              </div>
+              <q-chip
+                :color="monthlyPayment <= 12000 ? 'positive' : 'negative'"
+                text-color="white"
+                dense
+              >
+                {{ monthlyPayment <= 12000 ? "符合月付上限" : "超過月付上限" }}
+              </q-chip>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="text-caption text-grey-7">總還款金額</div>
+              <div class="text-h6 text-weight-bold">
+                {{ money(monthlyPayment * years * 12) }}
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="text-caption text-grey-7">估算總利息</div>
+              <div class="text-h6 text-weight-bold">
+                {{ money(monthlyPayment * years * 12 - principal) }}
+              </div>
+            </div>
+          </div>
+          <q-markup-table flat dense class="q-mt-md">
+            <thead>
+              <tr>
+                <th class="text-left">年利率</th>
+                <th class="text-right">30 年期月付（300 萬）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in rateExamples" :key="row.rate">
+                <td>{{ row.rate }}%</td>
+                <td class="text-right">
+                  {{ money(payment(3000000, 30, row.rate)) }}
+                </td>
+              </tr>
+            </tbody>
+          </q-markup-table>
+          <div class="text-caption text-grey-6 q-mt-sm">
+            試算為概算，未包含開辦費、保險、帳管費及個別銀行計息規則；實際金額以銀行核准條件為準。
+          </div>
         </q-card-section>
       </q-card>
 
-      <section class="section-heading q-mt-xl">
-        <div>
-          <div class="eyebrow">簽核流程</div>
-          <h2>驗證檢查清單</h2>
-        </div>
-        <div class="text-caption text-grey-7">{{ completedChecks.length }} / {{ checks.length }} 已完成</div>
-      </section>
-      <q-card flat bordered class="check-card">
+      <q-card flat bordered class="q-mb-md">
         <q-card-section>
-          <q-linear-progress :value="completedChecks.length / checks.length" color="primary" track-color="grey-3" rounded size="8px" class="q-mb-md" />
+          <div class="text-h6 text-weight-bold">目前條件與房屋資料</div>
+          <div class="row q-col-gutter-md q-mt-xs">
+            <div class="col-12 col-md-6">
+              <q-list bordered separator>
+                <q-item v-for="row in applicantInfo" :key="row[0]">
+                  <q-item-section
+                    ><q-item-label caption>{{ row[0] }}</q-item-label
+                    ><q-item-label>{{ row[1] }}</q-item-label></q-item-section
+                  >
+                </q-item>
+              </q-list>
+            </div>
+            <div class="col-12 col-md-6">
+              <q-list bordered separator>
+                <q-item v-for="row in propertyInfo" :key="row[0]">
+                  <q-item-section
+                    ><q-item-label caption>{{ row[0] }}</q-item-label
+                    ><q-item-label>{{ row[1] }}</q-item-label></q-item-section
+                  >
+                </q-item>
+              </q-list>
+            </div>
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <q-card flat bordered class="q-mb-md">
+        <q-card-section>
+          <div class="text-h6 text-weight-bold">鑑價與貸款成數情境</div>
+          <div class="text-caption text-grey-7 q-mb-sm">
+            以成交價 400 萬、目標貸款 300 萬估算，目標成數為 75%。
+          </div>
+          <q-markup-table flat bordered>
+            <thead>
+              <tr>
+                <th class="text-left">鑑價情境</th>
+                <th class="text-right">房屋鑑價</th>
+                <th class="text-right">300 萬所需成數</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in valuationScenarios" :key="row.name">
+                <td>
+                  {{ row.name }}
+                  <div class="text-caption text-grey-6">{{ row.note }}</div>
+                </td>
+                <td class="text-right">{{ money(row.value) }}</td>
+                <td class="text-right">
+                  {{ ((3000000 / row.value) * 100).toFixed(1) }}%
+                </td>
+              </tr>
+            </tbody>
+          </q-markup-table>
+          <q-banner dense rounded class="bg-orange-1 text-orange-10 q-mt-md">
+            <template #avatar><q-icon name="warning" /></template>
+            若銀行鑑價 350 萬，貸 300 萬等於約 85.7%
+            成數，可能不易核准；關鍵在銀行是否接受老屋擔保品及 75% 左右成數。
+          </q-banner>
+        </q-card-section>
+      </q-card>
+
+      <q-card flat bordered class="q-mb-md">
+        <q-card-section>
+          <div class="text-h6 text-weight-bold">申請文件檢查清單</div>
+          <div class="text-caption text-grey-7 q-mb-sm">
+            勾選後會保留在目前頁面狀態；送件前再依銀行要求確認。
+          </div>
+          <div
+            v-for="group in documentGroups"
+            :key="group.title"
+            class="q-mb-md"
+          >
+            <div class="text-subtitle1 text-weight-bold">{{ group.title }}</div>
+            <div class="row q-col-gutter-sm">
+              <div
+                v-for="doc in group.items"
+                :key="doc"
+                class="col-12 col-sm-6 col-md-4"
+              >
+                <q-checkbox
+                  v-model="checkedDocs"
+                  :val="doc"
+                  :label="doc"
+                  dense
+                />
+              </div>
+            </div>
+          </div>
+          <q-linear-progress
+            :value="checkedDocs.length / allDocuments.length"
+            color="positive"
+            rounded
+          />
+          <div class="text-caption text-grey-7 q-mt-xs">
+            已完成 {{ checkedDocs.length }} / {{ allDocuments.length }} 項
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <q-card flat bordered class="q-mb-md">
+        <q-card-section>
+          <div class="text-h6 text-weight-bold">建議詢問銀行順序</div>
           <q-list separator>
-            <q-item v-for="(check, index) in checks" :key="index" tag="label">
-              <q-item-section avatar><q-checkbox v-model="completedChecks" :val="index" color="primary" /></q-item-section>
-              <q-item-section>{{ check }}</q-item-section>
+            <q-item v-for="(bank, index) in banks" :key="bank.name">
+              <q-item-section avatar
+                ><q-avatar color="primary" text-color="white">{{
+                  index + 1
+                }}</q-avatar></q-item-section
+              >
+              <q-item-section>
+                <q-item-label class="text-weight-bold">{{
+                  bank.name
+                }}</q-item-label>
+                <q-item-label caption>{{ bank.focus }}</q-item-label>
+                <q-item-label caption
+                  >{{ bank.address }}｜{{ bank.phone }}</q-item-label
+                >
+              </q-item-section>
+              <q-item-section side
+                ><q-checkbox
+                  v-model="contactedBanks"
+                  :val="bank.name"
+                  label="已詢問"
+              /></q-item-section>
+            </q-item>
+          </q-list>
+          <q-banner dense class="bg-grey-2 q-mt-md">
+            建議先詢問土地銀行蘇澳分行，確認土地與 50
+            年以上老屋能否合併鑑價，再比較合庫、第一銀行的年限、成數及利率。
+          </q-banner>
+        </q-card-section>
+      </q-card>
+
+      <q-card flat bordered class="q-mb-md">
+        <q-card-section>
+          <div class="text-h6 text-weight-bold">銀行詢價話術</div>
+          <div class="text-caption text-grey-7 q-mb-sm">
+            可直接複製後傳給銀行或作為電話詢問稿。
+          </div>
+          <q-input v-model="bankScript" type="textarea" outlined autogrow />
+          <div class="row justify-end q-mt-sm">
+            <q-btn
+              color="primary"
+              icon="content_copy"
+              label="複製詢價內容"
+              @click="copyScript"
+            />
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <q-card flat bordered class="q-mb-md">
+        <q-card-section>
+          <div class="text-h6 text-weight-bold">
+            附近成交參考（原始筆記整理）
+          </div>
+          <q-markup-table flat bordered>
+            <thead>
+              <tr>
+                <th class="text-left">地址</th>
+                <th class="text-right">屋齡</th>
+                <th class="text-right">建物坪數</th>
+                <th class="text-right">成交價</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in transactions" :key="row.address">
+                <td>{{ row.address }}</td>
+                <td class="text-right">{{ row.age }}</td>
+                <td class="text-right">{{ row.area }}</td>
+                <td class="text-right">{{ row.price }}</td>
+              </tr>
+            </tbody>
+          </q-markup-table>
+          <div class="text-caption text-grey-6 q-mt-sm">
+            筆記記載聖湖里成交中位單價約 8.9 萬元／坪，常見區間約 4.3～16
+            萬元／坪；個案仍須以最新實價登錄及銀行鑑價確認。
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <q-card flat bordered class="q-mb-md">
+        <q-card-section>
+          <div class="text-h6 text-weight-bold">提前還款與現金保留策略</div>
+          <q-banner dense rounded class="bg-green-1 text-green-10 q-mb-md">
+            優先保留緊急預備金，不要為了降低利息而把現金全部投入提前還款。
+          </q-banner>
+          <q-markup-table flat bordered>
+            <thead>
+              <tr>
+                <th class="text-left">時間</th>
+                <th class="text-left">建議策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in repaymentPlan" :key="row.time">
+                <td>{{ row.time }}</td>
+                <td>{{ row.action }}</td>
+              </tr>
+            </tbody>
+          </q-markup-table>
+          <div class="text-subtitle2 text-weight-bold q-mt-md">
+            第 5 年提前還款情境
+          </div>
+          <q-markup-table flat dense>
+            <thead>
+              <tr>
+                <th class="text-left">提前還本金</th>
+                <th class="text-right">筆記估算剩餘本金</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in earlyRepayment" :key="row.amount">
+                <td>{{ row.amount }}</td>
+                <td class="text-right">{{ row.balance }}</td>
+              </tr>
+            </tbody>
+          </q-markup-table>
+          <div class="text-body2 q-mt-sm">
+            部分還本後，可詢問銀行兩種方式：A. 維持原到期日、降低月付；B.
+            維持原月付、縮短年限。若未來收入可能下降，A 較能降低現金流壓力。
+          </div>
+          <q-expansion-item
+            label="提前清償前要確認的事項"
+            icon="rule"
+            header-class="text-weight-bold"
+          >
+            <q-list dense>
+              <q-item v-for="item in prepaymentNotes" :key="item"
+                ><q-item-section>{{ item }}</q-item-section></q-item
+              >
+            </q-list>
+          </q-expansion-item>
+        </q-card-section>
+      </q-card>
+
+      <q-card flat bordered>
+        <q-card-section>
+          <div class="text-h6 text-weight-bold">下一步行動</div>
+          <q-list separator>
+            <q-item v-for="task in nextSteps" :key="task">
+              <q-item-section avatar
+                ><q-icon name="task_alt" color="primary"
+              /></q-item-section>
+              <q-item-section>{{ task }}</q-item-section>
             </q-item>
           </q-list>
         </q-card-section>
       </q-card>
 
-      <footer class="report-footer">
-        <div>PCIe Gen5 M.2 · 訊號完整性符合性工作報告</div>
-        <div>規格基準：Revision 5.0 · Version 0.7 · 32.0 GT/s</div>
-      </footer>
+      <div class="text-caption text-grey-6 q-mt-md">
+        備註：本頁將個人筆記整理為規劃工具，不代表銀行承諾核貸或正式財務建議。利率、鑑價、貸款成數與年限均以銀行最新審核結果為準。
+      </div>
     </div>
   </q-page>
 </template>
 
 <script setup>
-import { computed, defineComponent, h, ref } from 'vue'
+import { computed, ref } from "vue";
+import { copyToClipboard, useQuasar } from "quasar";
 
-const selectedDut = ref('m2-connector')
-const dutOptions = [
-  { label: 'M.2 Gen5 連接器', value: 'm2-connector' },
-  { label: '完整 M.2 擴充卡', value: 'm2-card' },
-  { label: 'PCB＋連接器通道', value: 'channel' }
-]
+const $q = useQuasar();
 
-const bgaType = ref('m2-bga')
-const bgaOptions = [
-  { label: '直接焊接式 BGA（最大 1 ps）', value: 'soldered' },
-  { label: '安裝於 M.2 擴充卡的 BGA（最大 2 ps）', value: 'm2-bga' }
-]
-const skewLimit = computed(() => bgaType.value === 'soldered' ? 1 : 2)
-const selectedBgaLabel = computed(() => bgaType.value === 'soldered' ? '直接焊接式' : 'M.2 擴充卡')
-const reference = ref('85')
-const referenceOptions = [{ label: '85 Ω 差動阻抗', value: '85' }]
-const customerName = ref('')
-const dutName = ref('')
-const boardRevision = ref('')
-const testDate = ref('')
-const notes = ref('')
+const summary = [
+  { label: "目標貸款", value: "NT$300 萬", note: "購買蘇澳中古屋" },
+  { label: "目標年限", value: "30 年", note: "先確認老屋可貸年限" },
+  { label: "月付上限", value: "NT$12,000", note: "本息平均攤還" },
+  { label: "利率目標", value: "2.3～2.5%", note: "詢價參考區間" },
+];
 
-const overview = [
-  { id: '01', title: '差動阻抗', value: '85 Ω', caption: '參考阻抗', icon: 'tune' },
-  { id: '02', title: '插入損耗', value: 'Sdd21', caption: '訊號傳輸衰減', icon: 'trending_down' },
-  { id: '03', title: '回波損耗', value: 'Sdd11 / 22', caption: '差動訊號反射', icon: 'settings_input_component' },
-  { id: '04', title: 'NEXT', value: 'DDNEXT', caption: '功率總和串音', icon: 'call_split' },
-  { id: '05', title: '差動對內偏斜', value: '1 / 2 ps', caption: '依 BGA 安裝方式區分的設計限值', icon: 'swap_horiz' }
-]
+const applicantInfo = [
+  ["月收入", "約 NT$50,000～70,000"],
+  ["名下既有房屋", "有；原房貸已清償"],
+  ["既有房屋取得方式", "繼承取得"],
+  ["現有負債", "需提供貸款及信用卡負債資料"],
+];
+const propertyInfo = [
+  ["購屋地點", "宜蘭縣蘇澳鎮聖湖里"],
+  ["房屋類型", "透天厝／中古屋"],
+  ["預估成交價", "約 NT$4,000,000"],
+  ["建物坪數", "約 20～30 坪"],
+  ["土地坪數", "50 坪以上"],
+  ["屋齡", "40 年以上，部分比較案例約 48～50 年"],
+];
 
-const complianceRows = computed(() => [
-  { id: 1, name: '連接器差動阻抗', parameter: 'Zdiff · TDR', requirement: '85 Ω 參考值；容許範圍待確認', result: '範例：78–85 Ω', margin: '待確認', status: 'Pending', chartId: 'impedance' },
-  { id: 2, name: '插入損耗', parameter: 'Sdd21 · VNA', requirement: '待核對 Version 0.7 DDIL 規格遮罩', result: '範例：−2.3 dB', margin: '待確認', status: 'Pending', chartId: 'insertion-loss' },
-  { id: 3, name: '回波損耗（DDRL）', parameter: 'Sdd11 / Sdd22 · VNA', requirement: 'Figure 6-21', result: '範例：20 GHz 時 −7.2 dB', margin: '0.5 dB*', status: 'Example', chartId: 'return-loss' },
-  { id: 4, name: '近端串音（DDNEXT）', parameter: '功率總和 · VNA', requirement: 'Figure 6-22；必要時採用 ccICNNEXT', result: '範例：20 GHz 時 −39 dB', margin: '2.33 dB*', status: 'Example', chartId: 'next' },
-  { id: 5, name: '差動對內偏斜', parameter: 'P／N 延遲 · CAD', requirement: `${skewLimit.value} ps 最大值`, result: '範例：2.5 ps', margin: `${(skewLimit.value - 2.5).toFixed(1)} ps`, status: 'Example', chartId: 'skew' }
-])
+const principal = ref(3000000);
+const years = ref(30);
+const rate = ref(2.5);
+const payment = (amount, term, annualRate) => {
+  const n = term * 12;
+  const r = annualRate / 100 / 12;
+  return r === 0 ? amount / n : (amount * r) / (1 - Math.pow(1 + r, -n));
+};
+const monthlyPayment = computed(() =>
+  payment(principal.value, years.value, rate.value)
+);
+const money = (value) =>
+  new Intl.NumberFormat("zh-TW", {
+    style: "currency",
+    currency: "TWD",
+    maximumFractionDigits: 0,
+  }).format(Math.round(value));
+const rateExamples = [{ rate: 2.3 }, { rate: 2.5 }, { rate: 2.6 }];
 
-const impedanceData = [85, 82, 78, 80, 83, 85]
-const ilData = [-0.3, -0.5, -0.8, -1.1, -1.4, -1.7, -2.3]
-const ddrlLimitData = [-20, -17.5, -15, -12.5, -10, -6.5, -3]
-const ddrlExampleData = [-25, -22, -19, -15, -12, -7.2, -4]
-const nextLimitData = [-40, -40, -40, -40, -40, -36.67, -33.33]
-const nextExampleData = [-48, -47, -45, -43, -42, -39, -36]
-const skewData = [
-  { name: 'TX0', skew: 1.0 },
-  { name: 'TX1', skew: 1.2 },
-  { name: 'TX2', skew: 2.5 },
-  { name: 'RX0', skew: 0.8 },
-  { name: 'RX1', skew: 1.6 }
-]
-
-const checks = [
-  '確認客戶需求及適用的規格版本',
-  '確認 DUT 範圍、連接器料號及 PCB 版本',
-  '確認 85 Ω 差動參考阻抗及測試治具要求',
-  '完成 TDR 差動阻抗檢查',
-  '完成 VNA 校正、S 參數量測及去嵌入',
-  '依 Version 0.7 正確限值檢查 Sdd21 插入損耗',
-  '依 Figure 6-21 DDRL 規格遮罩檢查 Sdd11／Sdd22',
-  '計算 DDNEXT 功率總和，納入連接器另一側的相鄰訊號對',
-  '若頻率域 DDNEXT 未符合要求，進一步評估 ccICNNEXT',
-  '依適用的 1 ps／2 ps 設計限值檢查 P／N 延遲偏斜',
-  '歸檔圖表、原始數據、校正紀錄及最終符合性摘要'
-]
-const completedChecks = ref([])
-
-function chartY(value, min, max) {
-  const top = 18
-  const height = 190
-  return top + ((max - value) / (max - min)) * height
-}
-function polyline(values, min, max) {
-  const left = 48
-  const width = 550
-  return values.map((value, index) => {
-    const x = left + (index / (values.length - 1)) * width
-    const y = chartY(value, min, max)
-    return `${x},${y}`
-  }).join(' ')
-}
-function statusLabel(status) {
-  return ({ PASS: '合格', FAIL: '不合格', Pending: '待確認', Example: '範例' })[status] || status
-}
-function statusColor(status) {
-  return status === 'PASS' ? 'green-1' : status === 'FAIL' ? 'red-1' : status === 'Example' ? 'blue-1' : 'orange-1'
-}
-function statusTextColor(status) {
-  return status === 'PASS' ? 'green-9' : status === 'FAIL' ? 'red-9' : status === 'Example' ? 'blue-9' : 'orange-10'
-}
-function scrollTo(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-}
-function exportSummary() {
-  const rows = [
-    ['PCIe Gen5 M.2 訊號完整性符合性報告'],
-    ['規格版本', 'Revision 5.0 Version 0.7'],
-    ['客戶／專案', customerName.value],
-    ['DUT', dutName.value || (dutOptions.find(x => x.value === selectedDut.value)?.label ?? selectedDut.value)],
-    ['PCB 版本', boardRevision.value],
-    ['測試日期', testDate.value],
-    ['BGA 安裝方式', selectedBgaLabel.value],
-    ['差動參考阻抗', `${reference.value} Ω`],
-    [],
-    ['項目', '規格要求', '範例／目前結果', '裕量', '判定'],
-    ...complianceRows.value.map(row => [row.name, row.requirement, row.result, row.margin, statusLabel(row.status)]),
-    [],
-    ['備註', notes.value],
-    ['聲明', '所有範例數值僅供示意。正式簽核前請載入 DUT 實際數據，並確認 Version 0.7 的正確規格限值。']
-  ]
-  const csv = rows.map(row => row.map(value => `"${String(value ?? '').replaceAll('"', '""')}"`).join(',')).join('\n')
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'PCIe_Gen5_M2_SI符合性報告摘要.csv'
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
-const Metric = defineComponent({
-  props: { label: String, value: String },
-  setup(props) {
-    return () => h('div', { class: 'metric' }, [
-      h('div', { class: 'metric-label' }, props.label),
-      h('div', { class: 'metric-value' }, props.value)
-    ])
-  }
-})
-
-const ChartGrid = defineComponent({
-  props: {
-    min: { type: Number, required: true },
-    max: { type: Number, required: true },
-    ticks: { type: Array, required: true },
-    labels: { type: Array, required: true }
+const valuationScenarios = [
+  {
+    name: "保守",
+    value: 3500000,
+    note: "屋況普通、土地使用條件或老屋折價因素較多",
   },
-  setup(props) {
-    return () => {
-      const top = 18
-      const left = 48
-      const width = 550
-      const height = 190
-      return h('g', {}, [
-        ...props.ticks.map(tick => {
-          const y = top + ((props.max - tick) / (props.max - props.min)) * height
-          return h('g', {}, [
-            h('line', { x1: left, y1: y, x2: left + width, y2: y, class: 'grid-line' }),
-            h('text', { x: left - 9, y: y + 4, 'text-anchor': 'end', class: 'tick-label' }, String(tick))
-          ])
-        }),
-        ...props.labels.map((label, index) => {
-          const x = left + (index / (props.labels.length - 1)) * width
-          return h('g', {}, [
-            h('line', { x1: x, y1: top, x2: x, y2: top + height, class: 'grid-line vertical' }),
-            h('text', { x, y: top + height + 17, 'text-anchor': 'middle', class: 'tick-label' }, label)
-          ])
-        })
-      ])
-    }
+  {
+    name: "中性",
+    value: 4000000,
+    note: "土地權利完整、住宅用途正常，成交價接近行情",
+  },
+  {
+    name: "樂觀",
+    value: 4500000,
+    note: "土地住宅使用價值較高、臨路及屋況條件良好",
+  },
+];
+
+const documentGroups = [
+  {
+    title: "A. 個人身分文件",
+    items: [
+      "身分證正反面影本",
+      "第二證件（健保卡或駕照）",
+      "戶籍謄本或戶口名簿（銀行要求時）",
+      "印章",
+      "配偶資料（銀行要求時）",
+    ],
+  },
+  {
+    title: "B. 收入及財力證明",
+    items: [
+      "最近 6 個月薪轉存摺",
+      "最近 3～6 個月薪資單",
+      "最近一年所得清單",
+      "最近一年扣繳憑單",
+      "其他收入或存款證明",
+      "勞保投保資料",
+      "現有貸款及信用卡負債資料",
+      "自備款存款證明",
+    ],
+  },
+  {
+    title: "C. 房屋及購屋文件",
+    items: [
+      "房屋買賣契約書",
+      "土地所有權狀",
+      "建物所有權狀",
+      "土地及建物登記謄本",
+      "建物平面圖（如有）",
+      "房屋地址及坪數",
+      "房屋現況照片（建議準備）",
+      "繼承取得原屋證明",
+    ],
+  },
+];
+const allDocuments = documentGroups.flatMap((group) => group.items);
+const checkedDocs = ref([]);
+const banks = [
+  {
+    name: "土地銀行蘇澳分行",
+    focus: "優先確認土地與老屋合併鑑價、50 年以上建物承作條件及可貸年限。",
+    address: "宜蘭縣蘇澳鎮太平路 17 號",
+    phone: "03-996-1100",
+  },
+  {
+    name: "合作金庫蘇澳分行",
+    focus: "比較中古屋貸款年限、貸款成數與老屋擔保品條件。",
+    address: "宜蘭縣蘇澳鎮漁港路 56 號",
+    phone: "03-996-2521",
+  },
+  {
+    name: "第一銀行蘇澳分行",
+    focus: "比較一般購屋房貸利率、鑑價及貸款期限。",
+    address: "宜蘭縣蘇澳鎮中山路一段 12 號",
+    phone: "03-996-2711",
+  },
+  {
+    name: "臺灣銀行",
+    focus: "詢問老屋鑑價及貸款年限。",
+    address: "請洽當地分行",
+    phone: "請自行確認",
+  },
+];
+const contactedBanks = ref([]);
+
+const bankScript =
+  ref(`您好，我想申請中古屋購屋房貸，想先詢問擔保品條件及貸款試算。
+
+預計貸款金額：300 萬元
+希望貸款年限：30 年
+每月本息攤還：不超過 12,000 元
+希望利率：2.3%～2.5% 左右
+房屋地點：宜蘭縣蘇澳鎮聖湖里
+房屋類型：透天厝，屋齡 40 年以上
+成交價格：約 400 萬元
+建物坪數：約 20～30 坪
+土地坪數：50 坪以上
+個人月收入：約 5～7 萬元
+名下另有繼承取得房屋，原房貸已清償。
+
+想請問：
+1. 這種屋齡及土地條件是否可承作 30 年房貸？
+2. 是否有機會核貸 300 萬元？可貸成數如何認定？
+3. 可否先做房屋預估鑑價及貸款年限評估？
+4. 目前可提供的實際核准利率及相關費用為何？
+5. 是否有提前清償綁約期或違約金？
+6. 部分提前還本金時，可否選擇降低月付或縮短年限？
+
+謝謝。`);
+const copyScript = async () => {
+  try {
+    await copyToClipboard(bankScript.value);
+    $q.notify({ type: "positive", message: "詢價內容已複製" });
+  } catch {
+    $q.notify({ type: "negative", message: "複製失敗，請手動選取文字" });
   }
-})
+};
+
+const transactions = [
+  {
+    address: "聖湖路 1 巷 28 號",
+    age: "48.3 年",
+    area: "23.89 坪",
+    price: "160 萬",
+  },
+  {
+    address: "聖湖路 1 巷 22 號",
+    age: "48.3 年",
+    area: "24.22 坪",
+    price: "170 萬",
+  },
+  {
+    address: "志成路 358 號",
+    age: "33.3 年",
+    area: "36.43 坪",
+    price: "350 萬",
+  },
+  {
+    address: "聖賢路 39 巷 2 號",
+    age: "約 48 年",
+    area: "29.8 坪",
+    price: "380 萬",
+  },
+  {
+    address: "金湖街 81 號",
+    age: "48.7 年",
+    area: "41.81 坪",
+    price: "515 萬",
+  },
+];
+const repaymentPlan = [
+  { time: "第 1～3 年", action: "先保留現金，不急著提前還款。" },
+  { time: "第 4～5 年", action: "視收入及存款，評估提前還款 10～30 萬元。" },
+  { time: "第 6～10 年", action: "再評估提前還款 30～50 萬元。" },
+  { time: "第 10 年後", action: "依退休及生活資金需求，決定是否加速清償。" },
+];
+const earlyRepayment = [
+  { amount: "未提前還款", balance: "約 263 萬元" },
+  { amount: "提前還款 10 萬", balance: "約 253 萬元" },
+  { amount: "提前還款 30 萬", balance: "約 233 萬元" },
+  { amount: "提前還款 50 萬", balance: "約 213 萬元" },
+  { amount: "提前還款 100 萬", balance: "約 163 萬元" },
+];
+const prepaymentNotes = [
+  "確認綁約期間；部分房貸前 2～3 年限制提前清償。",
+  "確認提前還款違約金及計算方式。",
+  "確認部分還本後，能否選擇降低月付或縮短貸款年限。",
+  "確認每次提前還款的最低金額限制。",
+  "全部清償後，需辦理抵押權塗銷。",
+];
+const nextSteps = [
+  "整理土地及建物謄本、房屋地址，先向土地銀行申請擔保品預審。",
+  "明確說明土地完整持有 50 坪以上、建物屋齡 40 年以上及道路可通行情況。",
+  "請銀行先確認是否願意承作，以及是否可能提供 30 年期。",
+  "再向合作金庫、第一銀行詢問相同條件，取得可比較的鑑價、成數、利率及月付試算。",
+  "確認 300 萬貸款與月付上限可行後，再準備正式送件文件。",
+];
 </script>
 
-<style>
-.si-report-page {
-  min-height: 100vh;
-  background: #f5f7fb;
-  color: #172033;
-}
-.page-shell {
-  max-width: 1440px;
+<style scoped>
+.page-wrap {
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 30px 34px 50px;
 }
-.report-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
-}
-.eyebrow {
-  color: #58708f;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .13em;
-  margin-bottom: 8px;
-}
-h1 {
-  margin: 0;
-  font-size: clamp(25px, 3vw, 36px);
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -.035em;
-}
-.subtitle {
-  color: #64748b;
-  margin: 9px 0 0;
-  font-size: 14px;
-}
-.header-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-}
-.notice-banner {
-  background: #eaf2ff;
-  color: #1e3a5f;
-  margin-bottom: 22px;
-}
-.overview-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 34px;
-}
-.overview-card, .summary-card, .plot-card, .setup-card, .check-card {
-  border-radius: 13px;
-  background: #fff;
-  border-color: #e1e7f0;
-}
-.overview-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.overview-number {
-  font-size: 11px;
-  font-weight: 800;
-  color: #8da0b8;
-}
-.overview-title {
-  margin-top: 17px;
-  font-size: 13px;
-  color: #607089;
-  font-weight: 650;
-}
-.overview-value {
-  margin-top: 5px;
-  font-size: 25px;
-  line-height: 1.2;
-  font-weight: 800;
-  color: #14233b;
-}
-.overview-caption {
-  margin-top: 5px;
-  color: #8a97aa;
-  font-size: 11px;
-}
-.section-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 12px 0 16px;
-}
-.section-heading h2 {
-  margin: 0;
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -.025em;
-}
-.scope-select {
-  min-width: 245px;
-}
-.compliance-table th {
-  color: #65758c;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  font-weight: 800;
-}
-.compliance-table td {
-  padding-top: 14px;
-  padding-bottom: 14px;
-  font-size: 12px;
-}
-.item-name {
-  font-weight: 750;
-  color: #1d2b42;
-}
-.numeric {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-.plots-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.plot-card {
-  scroll-margin-top: 24px;
-}
-.plot-card-wide {
-  grid-column: 1 / -1;
-}
-.plot-title-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.plot-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: #1d2b42;
-}
-.plot-subtitle {
-  color: #8290a4;
-  font-size: 11px;
-  margin-top: 4px;
-}
-.chart {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.grid-line {
-  stroke: #e7ecf3;
-  stroke-width: 1;
-}
-.grid-line.vertical {
-  stroke-dasharray: 3 4;
-}
-.tick-label, .axis-label, .chart-label {
-  fill: #7d8ba0;
-  font-size: 10px;
-}
-.chart-label {
-  fill: #b45309;
-  font-weight: 700;
-}
-.target-line {
-  stroke: #e59b35;
-  stroke-width: 1.5;
-  stroke-dasharray: 6 4;
-}
-.data-line {
-  fill: none;
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.blue-line { stroke: #2878d0; }
-.red-line { stroke: #d94b4b; }
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #64748b;
-  font-size: 11px;
-  margin-top: 6px;
-}
-.legend-red, .legend-blue {
-  display: inline-block;
-  width: 18px;
-  height: 3px;
-  border-radius: 3px;
-  background: #d94b4b;
-}
-.legend-blue { background: #2878d0; margin-left: 10px; }
-.metric-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 13px;
-}
-.metric {
-  background: #f6f8fb;
-  border-radius: 8px;
-  padding: 9px 10px;
-  min-width: 0;
-}
-.metric-label {
-  color: #8290a4;
-  font-size: 10px;
-  margin-bottom: 4px;
-}
-.metric-value {
-  color: #23334c;
-  font-size: 13px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-.plot-note {
-  margin-top: 12px;
-  color: #6d7b90;
-  font-size: 11px;
-  line-height: 1.55;
-}
-.formula-box {
-  margin-top: 11px;
-  padding: 9px 11px;
-  background: #f7f9fc;
-  border-left: 3px solid #d94b4b;
-  border-radius: 5px;
-  color: #42536b;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  line-height: 1.7;
-}
-.skew-chart {
-  padding: 10px 4px 0;
-}
-.skew-row {
-  display: grid;
-  grid-template-columns: 55px minmax(100px, 1fr) 65px 65px;
-  align-items: center;
-  gap: 12px;
-  margin: 14px 0;
-}
-.skew-name, .skew-value {
-  font-size: 12px;
-  font-weight: 750;
-  color: #34445d;
-}
-.skew-track {
-  height: 12px;
-  border-radius: 20px;
-  background: #edf1f6;
-  position: relative;
-  overflow: visible;
-}
-.skew-bar {
-  height: 100%;
-  border-radius: 20px;
-  background: #4b91d7;
-}
-.skew-limit {
-  position: absolute;
-  top: -5px;
-  bottom: -5px;
-  border-left: 2px dashed #df8a35;
-  z-index: 2;
-}
-.skew-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-left: 67px;
-  margin-right: 145px;
-  color: #8a97aa;
-  font-size: 10px;
-}
-.setup-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-.check-card .q-item {
-  min-height: 43px;
-  font-size: 13px;
-}
-.report-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  border-top: 1px solid #e1e7f0;
-  margin-top: 34px;
-  padding-top: 17px;
-  color: #8794a7;
-  font-size: 10px;
-}
-@media (max-width: 1000px) {
-  .overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .plots-grid { grid-template-columns: 1fr; }
-  .plot-card-wide { grid-column: auto; }
-}
-@media (max-width: 650px) {
-  .page-shell { padding: 20px 14px 35px; }
-  .report-header, .section-heading, .report-footer { flex-direction: column; align-items: stretch; }
-  .header-actions { justify-content: flex-start; }
-  .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .setup-grid { grid-template-columns: 1fr; }
-  .compliance-table { min-width: 760px; }
-  .summary-card { overflow-x: auto; }
-  .metric-row { grid-template-columns: 1fr; }
+.q-card {
+  border-radius: 14px;
 }
 </style>

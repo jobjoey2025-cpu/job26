@@ -3,24 +3,22 @@
     <div class="page-shell">
       <header class="report-header">
         <div>
-          <div class="eyebrow">SIGNAL INTEGRITY · COMPLIANCE DASHBOARD</div>
-          <h1>PCIe Gen5 M.2 SI Compliance Report</h1>
-          <p class="subtitle">PCI Express M.2 Specification · Revision 5.0 · Version 0.7</p>
+          <div class="eyebrow">訊號完整性 · 規格符合性儀表板</div>
+          <h1>PCIe Gen5 M.2 訊號完整性符合性報告</h1>
+          <p class="subtitle">PCI Express M.2 規格版本 · Revision 5.0 · Version 0.7</p>
         </div>
         <div class="header-actions">
           <q-badge color="blue-1" text-color="blue-9" label="32.0 GT/s" />
-          <q-badge color="grey-3" text-color="grey-9" label="85 Ω Differential Reference" />
-          <q-btn outline color="primary" icon="file_download" label="Export summary" @click="exportSummary" />
+          <q-badge color="grey-3" text-color="grey-9" label="85 Ω 差動參考阻抗" />
+          <q-btn outline color="primary" icon="file_download" label="匯出報告摘要" @click="exportSummary" />
         </div>
       </header>
 
       <q-banner class="notice-banner" rounded>
         <template #avatar><q-icon name="info" color="blue-8" /></template>
-        <div class="text-weight-medium">Report template / illustrative values</div>
+        <div class="text-weight-medium">報告範本／示意數值</div>
         <div class="text-caption">
-          No DUT measurement files have been loaded. Charts currently show editable example data and must not be
-          represented as actual compliance results. Confirm the exact Version 0.7 limits and customer requirements
-          before formal sign-off.
+          目前尚未載入 DUT 量測檔案。圖表顯示的是可編輯的範例資料，不可視為實際符合性結果。請在正式簽核前，確認 Version 0.7 的正確規格限制與客戶要求。
         </div>
       </q-banner>
 
@@ -40,14 +38,14 @@
 
       <section class="section-heading">
         <div>
-          <div class="eyebrow">COMPLIANCE REVIEW</div>
-          <h2>Five SI requirements</h2>
+          <div class="eyebrow">符合性審查</div>
+          <h2>五項訊號完整性要求</h2>
         </div>
         <q-select
           v-model="selectedDut"
           dense outlined emit-value map-options
           :options="dutOptions"
-          label="DUT / test scope"
+          label="DUT／測試範圍"
           class="scope-select"
         />
       </section>
@@ -55,21 +53,21 @@
       <q-card flat bordered class="summary-card">
         <q-card-section class="row items-center justify-between q-pb-sm">
           <div>
-            <div class="text-h6">Customer requirement comparison</div>
-            <div class="text-caption text-grey-7">Enter customer limits and DUT results to calculate margin and status.</div>
+            <div class="text-h6">客戶需求比對</div>
+            <div class="text-caption text-grey-7">輸入客戶允收條件與 DUT 結果，以計算裕量及判定狀態。</div>
           </div>
-          <q-badge color="orange-1" text-color="orange-10">Pending actual data</q-badge>
+          <q-badge color="orange-1" text-color="orange-10">等待實際數據</q-badge>
         </q-card-section>
         <q-separator />
         <q-markup-table flat separator="horizontal" class="compliance-table">
           <thead>
             <tr>
-              <th class="text-left">SI item</th>
-              <th class="text-left">Reference / requirement</th>
-              <th class="text-left">Worst result</th>
-              <th class="text-left">Margin</th>
-              <th class="text-left">Status</th>
-              <th class="text-left">Evidence</th>
+              <th class="text-left">SI 項目</th>
+              <th class="text-left">參考值／規格要求</th>
+              <th class="text-left">最差結果</th>
+              <th class="text-left">裕量</th>
+              <th class="text-left">判定</th>
+              <th class="text-left">圖表</th>
             </tr>
           </thead>
           <tbody>
@@ -81,8 +79,8 @@
               <td>{{ row.requirement }}</td>
               <td class="numeric">{{ row.result }}</td>
               <td class="numeric">{{ row.margin }}</td>
-              <td><q-badge :color="statusColor(row.status)" :text-color="statusTextColor(row.status)">{{ row.status }}</q-badge></td>
-              <td><q-btn flat dense color="primary" icon="show_chart" label="View chart" @click="scrollTo(row.chartId)" /></td>
+              <td><q-badge :color="statusColor(row.status)" :text-color="statusTextColor(row.status)">{{ statusLabel(row.status) }}</q-badge></td>
+              <td><q-btn flat dense color="primary" icon="show_chart" label="查看圖表" @click="scrollTo(row.chartId)" /></td>
             </tr>
           </tbody>
         </q-markup-table>
@@ -90,10 +88,10 @@
 
       <section class="section-heading q-mt-xl">
         <div>
-          <div class="eyebrow">MEASURED / CALCULATED DATA</div>
-          <h2>SI plots and limit evaluation</h2>
+          <div class="eyebrow">量測／計算數據</div>
+          <h2>SI 圖表與規格限值判定</h2>
         </div>
-        <q-badge color="grey-2" text-color="grey-9">Illustrative dataset</q-badge>
+        <q-badge color="grey-2" text-color="grey-9">示意資料</q-badge>
       </section>
 
       <div class="plots-grid">
@@ -101,25 +99,25 @@
           <q-card-section>
             <div class="plot-title-row">
               <div>
-                <div class="plot-title">01 · Connector Differential Impedance</div>
-                <div class="plot-subtitle">TDR profile · Zdiff vs. position</div>
+                <div class="plot-title">01 · 連接器差動阻抗</div>
+                <div class="plot-subtitle">TDR 阻抗曲線 · Zdiff 與位置關係</div>
               </div>
               <q-badge color="blue-1" text-color="blue-9">Ω</q-badge>
             </div>
-            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="Illustrative differential impedance chart">
+            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="差動阻抗示意圖">
               <ChartGrid :min="60" :max="100" :ticks="[60,70,80,90,100]" :labels="['0','25','50','75','100']" />
               <line x1="48" :y1="chartY(85,60,100)" x2="598" :y2="chartY(85,60,100)" class="target-line" />
               <polyline :points="polyline(impedanceData, 60, 100)" class="data-line blue-line" />
-              <text x="600" :y="chartY(85,60,100)-7" text-anchor="end" class="chart-label">85 Ω reference</text>
-              <text x="320" y="243" text-anchor="middle" class="axis-label">Connector path position (illustrative)</text>
+              <text x="600" :y="chartY(85,60,100)-7" text-anchor="end" class="chart-label">85 Ω 參考值</text>
+              <text x="320" y="243" text-anchor="middle" class="axis-label">連接器路徑位置（示意）</text>
               <text x="12" y="16" class="axis-label">Zdiff (Ω)</text>
             </svg>
             <div class="metric-row">
-              <Metric label="Example min" value="78 Ω" />
-              <Metric label="Example max" value="85 Ω" />
-              <Metric label="Customer limit" value="TBD" />
+              <Metric label="範例最小值" value="78 Ω" />
+              <Metric label="範例最大值" value="85 Ω" />
+              <Metric label="客戶允收範圍" value="TBD" />
             </div>
-            <div class="plot-note">85 Ω is the differential reference used for the stated S-parameter requirement. TDR tolerance must be confirmed from the applicable specification clause or customer requirement.</div>
+            <div class="plot-note">85 Ω 為相關 S 參數要求所使用的差動參考阻抗。TDR 阻抗容許範圍仍須依適用規格條文或客戶要求確認。</div>
           </q-card-section>
         </q-card>
 
@@ -127,23 +125,23 @@
           <q-card-section>
             <div class="plot-title-row">
               <div>
-                <div class="plot-title">02 · Differential Insertion Loss</div>
-                <div class="plot-subtitle">Sdd21 vs. frequency</div>
+                <div class="plot-title">02 · 差動插入損耗</div>
+                <div class="plot-subtitle">Sdd21 與頻率關係</div>
               </div>
               <q-badge color="blue-1" text-color="blue-9">dB</q-badge>
             </div>
-            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="Illustrative insertion loss chart">
+            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="插入損耗示意圖">
               <ChartGrid :min="-5" :max="0" :ticks="[-5,-4,-3,-2,-1,0]" :labels="['0','4','8','12','16','20','24']" />
               <polyline :points="polyline(ilData, -5, 0)" class="data-line blue-line" />
-              <text x="320" y="243" text-anchor="middle" class="axis-label">Frequency (GHz)</text>
+              <text x="320" y="243" text-anchor="middle" class="axis-label">頻率（GHz）</text>
               <text x="12" y="16" class="axis-label">Sdd21 (dB)</text>
             </svg>
             <div class="metric-row">
-              <Metric label="Example @ 16 GHz" value="-1.4 dB" />
-              <Metric label="Example @ 24 GHz" value="-2.3 dB" />
-              <Metric label="V0.7 limit" value="Verify" />
+              <Metric label="範例 @ 16 GHz" value="-1.4 dB" />
+              <Metric label="範例 @ 24 GHz" value="-2.3 dB" />
+              <Metric label="V0.7 規格限值" value="待確認" />
             </div>
-            <div class="plot-note">Sdd21 is shown as a negative transmission value. Compare the measured curve with the exact DDIL limit in the specified revision; do not substitute a later revision's mask.</div>
+            <div class="plot-note">Sdd21 以負值表示傳輸損耗。應將實測曲線與指定版本的 DDIL 限值比較，不可直接以後續版本的規格遮罩取代。</div>
           </q-card-section>
         </q-card>
 
@@ -151,23 +149,23 @@
           <q-card-section>
             <div class="plot-title-row">
               <div>
-                <div class="plot-title">03 · Differential Return Loss (DDRL)</div>
-                <div class="plot-subtitle">Sdd11 / Sdd22 vs. frequency · Figure 6-21</div>
+                <div class="plot-title">03 · 差動回波損耗（DDRL）</div>
+                <div class="plot-subtitle">Sdd11／Sdd22 與頻率關係 · Figure 6-21</div>
               </div>
               <q-badge color="blue-1" text-color="blue-9">dB</q-badge>
             </div>
-            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="Differential return loss limits and illustrative result">
+            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="差動回波損耗限值與示意結果">
               <ChartGrid :min="-25" :max="0" :ticks="[-25,-20,-15,-10,-5,0]" :labels="['0','4','8','12','16','20','24']" />
               <polyline :points="polyline(ddrlLimitData, -25, 0)" class="data-line red-line" />
               <polyline :points="polyline(ddrlExampleData, -25, 0)" class="data-line blue-line" />
-              <text x="320" y="243" text-anchor="middle" class="axis-label">Frequency (GHz)</text>
-              <text x="12" y="16" class="axis-label">Return loss (dB)</text>
+              <text x="320" y="243" text-anchor="middle" class="axis-label">頻率（GHz）</text>
+              <text x="12" y="16" class="axis-label">回波損耗（dB）</text>
             </svg>
-            <div class="legend"><span class="legend-red"></span> V0.7 limit <span class="legend-blue"></span> Example DUT</div>
+            <div class="legend"><span class="legend-red"></span> V0.7 規格限值 <span class="legend-blue"></span> DUT 範例</div>
             <div class="metric-row">
-              <Metric label="Limit @ 16 GHz" value="-10 dB" />
-              <Metric label="Limit @ 24 GHz" value="-3 dB" />
-              <Metric label="Example worst margin" value="0.5 dB" />
+              <Metric label="16 GHz 規格限值" value="-10 dB" />
+              <Metric label="24 GHz 規格限值" value="-3 dB" />
+              <Metric label="範例最差裕量" value="0.5 dB" />
             </div>
             <div class="formula-box">f ≤ 16 GHz: −20 + 0.625f dB<br>16 &lt; f ≤ 24 GHz: −24 + 0.875f dB</div>
           </q-card-section>
@@ -177,26 +175,26 @@
           <q-card-section>
             <div class="plot-title-row">
               <div>
-                <div class="plot-title">04 · Differential NEXT (DDNEXT)</div>
-                <div class="plot-subtitle">Power-sum crosstalk vs. frequency · Figure 6-22</div>
+                <div class="plot-title">04 · 差動近端串音（DDNEXT）</div>
+                <div class="plot-subtitle">功率總和串音與頻率關係 · Figure 6-22</div>
               </div>
               <q-badge color="blue-1" text-color="blue-9">dB</q-badge>
             </div>
-            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="Differential near-end crosstalk limits and illustrative result">
+            <svg class="chart" viewBox="0 0 620 250" role="img" aria-label="差動近端串音限值與示意結果">
               <ChartGrid :min="-55" :max="-25" :ticks="[-55,-50,-45,-40,-35,-30,-25]" :labels="['0','4','8','12','16','20','24']" />
               <polyline :points="polyline(nextLimitData, -55, -25)" class="data-line red-line" />
               <polyline :points="polyline(nextExampleData, -55, -25)" class="data-line blue-line" />
-              <text x="320" y="243" text-anchor="middle" class="axis-label">Frequency (GHz)</text>
-              <text x="12" y="16" class="axis-label">DDNEXT (dB)</text>
+              <text x="320" y="243" text-anchor="middle" class="axis-label">頻率（GHz）</text>
+              <text x="12" y="16" class="axis-label">DDNEXT（dB）</text>
             </svg>
-            <div class="legend"><span class="legend-red"></span> V0.7 limit <span class="legend-blue"></span> Example power sum</div>
+            <div class="legend"><span class="legend-red"></span> V0.7 規格限值 <span class="legend-blue"></span> 功率總和範例</div>
             <div class="metric-row">
-              <Metric label="Limit ≤ 16 GHz" value="&lt; −40 dB" />
-              <Metric label="Limit @ 24 GHz" value="−33.33 dB" />
+              <Metric label="16 GHz 以下規格限值" value="&lt; −40 dB" />
+              <Metric label="24 GHz 規格限值" value="−33.33 dB" />
               <Metric label="ccICNNEXT" value="≤ 250 μV" />
             </div>
             <div class="formula-box">f ≤ 16 GHz: &lt; −40 dB<br>16 &lt; f ≤ 24 GHz: (5/6)f − 53.33 dB</div>
-            <div class="plot-note">Power sum includes adjacent differential pairs, including pairs on the opposite side of the connector. If the frequency-domain requirement is not met, evaluate ccICNNEXT as specified.</div>
+            <div class="plot-note">功率總和須納入所有相鄰差動訊號對，包括連接器另一側的相鄰訊號對。若未符合頻率域 DDNEXT 要求，則依規格進一步評估 ccICNNEXT。</div>
           </q-card-section>
         </q-card>
 
@@ -204,8 +202,8 @@
           <q-card-section>
             <div class="plot-title-row">
               <div>
-                <div class="plot-title">05 · Intra-Pair Skew</div>
-                <div class="plot-subtitle">P/N propagation-delay difference by differential pair</div>
+                <div class="plot-title">05 · 差動對內偏斜（差動對內偏斜）</div>
+                <div class="plot-subtitle">各差動訊號對的 P／N 傳播延遲差</div>
               </div>
               <q-badge color="blue-1" text-color="blue-9">ps</q-badge>
             </div>
@@ -224,41 +222,41 @@
               <div class="skew-axis"><span>0 ps</span><span>1 ps</span><span>2 ps</span><span>3 ps</span></div>
             </div>
             <div class="metric-row">
-              <Metric label="Applicable BGA" :value="selectedBgaLabel" />
-              <Metric label="Maximum allowed" :value="`${skewLimit} ps`" />
-              <Metric label="Example worst" value="2.5 ps" />
+              <Metric label="適用 BGA 安裝方式" :value="selectedBgaLabel" />
+              <Metric label="最大允許值" :value="`${skewLimit} ps`" />
+              <Metric label="範例最差值" value="2.5 ps" />
             </div>
-            <div class="plot-note">Per Page 255: soldered-down BGA = 1 ps max; BGA mounted on M.2 Add-in Card = 2 ps max. The specification states that skew is achieved by design; measurement is not required.</div>
+            <div class="plot-note">依 Page 255：直接焊接式 BGA 最大 1 ps；安裝於 M.2 擴充卡 的 BGA 最大 2 ps。規格要求透過設計達成，無須量測。</div>
           </q-card-section>
         </q-card>
       </div>
 
       <section class="section-heading q-mt-xl">
         <div>
-          <div class="eyebrow">PROJECT SETUP</div>
-          <h2>Customer / DUT configuration</h2>
+          <div class="eyebrow">專案設定</div>
+          <h2>客戶／DUT 基本資料</h2>
         </div>
       </section>
       <q-card flat bordered class="setup-card">
         <q-card-section class="setup-grid">
-          <q-select v-model="bgaType" outlined dense emit-value map-options label="BGA installation" :options="bgaOptions" />
-          <q-select v-model="reference" outlined dense emit-value map-options label="Differential reference" :options="referenceOptions" />
-          <q-input v-model="customerName" outlined dense label="Customer / project" placeholder="Enter customer or project name" />
-          <q-input v-model="dutName" outlined dense label="DUT / connector part number" placeholder="Enter DUT identification" />
-          <q-input v-model="boardRevision" outlined dense label="PCB revision" placeholder="e.g. Rev A" />
-          <q-input v-model="testDate" outlined dense type="date" label="Test date" />
+          <q-select v-model="bgaType" outlined dense emit-value map-options label="BGA 安裝方式" :options="bgaOptions" />
+          <q-select v-model="reference" outlined dense emit-value map-options label="差動參考阻抗" :options="referenceOptions" />
+          <q-input v-model="customerName" outlined dense label="客戶／專案" placeholder="請輸入客戶或專案名稱" />
+          <q-input v-model="dutName" outlined dense label="DUT／連接器料號" placeholder="請輸入 DUT 識別資訊" />
+          <q-input v-model="boardRevision" outlined dense label="PCB 版本" placeholder="例如：Rev A" />
+          <q-input v-model="testDate" outlined dense type="date" label="測試日期" />
         </q-card-section>
         <q-card-section class="q-pt-none">
-          <q-input v-model="notes" outlined type="textarea" autogrow label="Review notes / deviations" placeholder="Record customer-specific limits, fixture details, calibration and de-embedding notes..." />
+          <q-input v-model="notes" outlined type="textarea" autogrow label="審查備註／偏差說明" placeholder="請記錄客戶專屬限值、測試治具資訊、校正及去嵌入備註……" />
         </q-card-section>
       </q-card>
 
       <section class="section-heading q-mt-xl">
         <div>
-          <div class="eyebrow">SIGN-OFF WORKFLOW</div>
-          <h2>Verification checklist</h2>
+          <div class="eyebrow">簽核流程</div>
+          <h2>驗證檢查清單</h2>
         </div>
-        <div class="text-caption text-grey-7">{{ completedChecks.length }} / {{ checks.length }} completed</div>
+        <div class="text-caption text-grey-7">{{ completedChecks.length }} / {{ checks.length }} 已完成</div>
       </section>
       <q-card flat bordered class="check-card">
         <q-card-section>
@@ -273,8 +271,8 @@
       </q-card>
 
       <footer class="report-footer">
-        <div>PCIe Gen5 M.2 · SI Compliance Working Report</div>
-        <div>Specification baseline: Revision 5.0 · Version 0.7 · 32.0 GT/s</div>
+        <div>PCIe Gen5 M.2 · 訊號完整性符合性工作報告</div>
+        <div>規格基準：Revision 5.0 · Version 0.7 · 32.0 GT/s</div>
       </footer>
     </div>
   </q-page>
@@ -285,20 +283,20 @@ import { computed, defineComponent, h, ref } from 'vue'
 
 const selectedDut = ref('m2-connector')
 const dutOptions = [
-  { label: 'M.2 Gen5 Connector', value: 'm2-connector' },
-  { label: 'Complete M.2 Add-in Card', value: 'm2-card' },
-  { label: 'PCB + Connector Channel', value: 'channel' }
+  { label: 'M.2 Gen5 連接器', value: 'm2-connector' },
+  { label: '完整 M.2 擴充卡', value: 'm2-card' },
+  { label: 'PCB＋連接器通道', value: 'channel' }
 ]
 
 const bgaType = ref('m2-bga')
 const bgaOptions = [
-  { label: 'Soldered-down BGA (1 ps max)', value: 'soldered' },
-  { label: 'BGA on M.2 Add-in Card (2 ps max)', value: 'm2-bga' }
+  { label: '直接焊接式 BGA（最大 1 ps）', value: 'soldered' },
+  { label: '安裝於 M.2 擴充卡的 BGA（最大 2 ps）', value: 'm2-bga' }
 ]
 const skewLimit = computed(() => bgaType.value === 'soldered' ? 1 : 2)
-const selectedBgaLabel = computed(() => bgaType.value === 'soldered' ? 'Soldered-down' : 'M.2 Add-in Card')
+const selectedBgaLabel = computed(() => bgaType.value === 'soldered' ? '直接焊接式' : 'M.2 擴充卡')
 const reference = ref('85')
-const referenceOptions = [{ label: '85 Ω Differential', value: '85' }]
+const referenceOptions = [{ label: '85 Ω 差動阻抗', value: '85' }]
 const customerName = ref('')
 const dutName = ref('')
 const boardRevision = ref('')
@@ -306,19 +304,19 @@ const testDate = ref('')
 const notes = ref('')
 
 const overview = [
-  { id: '01', title: 'Differential Impedance', value: '85 Ω', caption: 'Reference impedance', icon: 'tune' },
-  { id: '02', title: 'Insertion Loss', value: 'Sdd21', caption: 'Transmission attenuation', icon: 'trending_down' },
-  { id: '03', title: 'Return Loss', value: 'Sdd11 / 22', caption: 'Differential reflection', icon: 'settings_input_component' },
-  { id: '04', title: 'NEXT', value: 'DDNEXT', caption: 'Power-sum crosstalk', icon: 'call_split' },
-  { id: '05', title: 'Intra-Pair Skew', value: '1 / 2 ps', caption: 'BGA-dependent design limit', icon: 'swap_horiz' }
+  { id: '01', title: '差動阻抗', value: '85 Ω', caption: '參考阻抗', icon: 'tune' },
+  { id: '02', title: '插入損耗', value: 'Sdd21', caption: '訊號傳輸衰減', icon: 'trending_down' },
+  { id: '03', title: '回波損耗', value: 'Sdd11 / 22', caption: '差動訊號反射', icon: 'settings_input_component' },
+  { id: '04', title: 'NEXT', value: 'DDNEXT', caption: '功率總和串音', icon: 'call_split' },
+  { id: '05', title: '差動對內偏斜', value: '1 / 2 ps', caption: '依 BGA 安裝方式區分的設計限值', icon: 'swap_horiz' }
 ]
 
 const complianceRows = computed(() => [
-  { id: 1, name: 'Connector Differential Impedance', parameter: 'Zdiff · TDR', requirement: '85 Ω reference; tolerance TBD', result: 'Example: 78–85 Ω', margin: 'TBD', status: 'Pending', chartId: 'impedance' },
-  { id: 2, name: 'Insertion Loss', parameter: 'Sdd21 · VNA', requirement: 'Version 0.7 DDIL mask to verify', result: 'Example: −2.3 dB', margin: 'TBD', status: 'Pending', chartId: 'insertion-loss' },
-  { id: 3, name: 'Return Loss (DDRL)', parameter: 'Sdd11 / Sdd22 · VNA', requirement: 'Figure 6-21', result: 'Example: −7.2 dB @ 20 GHz', margin: '0.5 dB*', status: 'Example', chartId: 'return-loss' },
-  { id: 4, name: 'NEXT (DDNEXT)', parameter: 'Power sum · VNA', requirement: 'Figure 6-22; ccICNNEXT fallback', result: 'Example: −39 dB @ 20 GHz', margin: '2.33 dB*', status: 'Example', chartId: 'next' },
-  { id: 5, name: 'Intra-Pair Skew', parameter: 'P/N delay · CAD', requirement: `${skewLimit.value} ps max`, result: 'Example: 2.5 ps', margin: `${(skewLimit.value - 2.5).toFixed(1)} ps`, status: 'Example', chartId: 'skew' }
+  { id: 1, name: '連接器差動阻抗', parameter: 'Zdiff · TDR', requirement: '85 Ω 參考值；容許範圍待確認', result: '範例：78–85 Ω', margin: '待確認', status: 'Pending', chartId: 'impedance' },
+  { id: 2, name: '插入損耗', parameter: 'Sdd21 · VNA', requirement: '待核對 Version 0.7 DDIL 規格遮罩', result: '範例：−2.3 dB', margin: '待確認', status: 'Pending', chartId: 'insertion-loss' },
+  { id: 3, name: '回波損耗（DDRL）', parameter: 'Sdd11 / Sdd22 · VNA', requirement: 'Figure 6-21', result: '範例：20 GHz 時 −7.2 dB', margin: '0.5 dB*', status: 'Example', chartId: 'return-loss' },
+  { id: 4, name: '近端串音（DDNEXT）', parameter: '功率總和 · VNA', requirement: 'Figure 6-22；必要時採用 ccICNNEXT', result: '範例：20 GHz 時 −39 dB', margin: '2.33 dB*', status: 'Example', chartId: 'next' },
+  { id: 5, name: '差動對內偏斜', parameter: 'P／N 延遲 · CAD', requirement: `${skewLimit.value} ps 最大值`, result: '範例：2.5 ps', margin: `${(skewLimit.value - 2.5).toFixed(1)} ps`, status: 'Example', chartId: 'skew' }
 ])
 
 const impedanceData = [85, 82, 78, 80, 83, 85]
@@ -336,17 +334,17 @@ const skewData = [
 ]
 
 const checks = [
-  'Confirm customer requirements and applicable specification revision',
-  'Confirm DUT scope, connector part number and PCB revision',
-  'Confirm 85 Ω differential reference and fixture requirements',
-  'Complete TDR differential impedance review',
-  'Complete VNA calibration, S-parameter acquisition and de-embedding',
-  'Review Sdd21 insertion loss against the exact Version 0.7 limit',
-  'Review Sdd11 / Sdd22 against Figure 6-21 DDRL mask',
-  'Calculate DDNEXT power sum including opposite-side adjacent pairs',
-  'Evaluate ccICNNEXT if the frequency-based DDNEXT requirement is not met',
-  'Check P/N delay skew against the applicable 1 ps / 2 ps design limit',
-  'Archive plots, raw data, calibration and final compliance summary'
+  '確認客戶需求及適用的規格版本',
+  '確認 DUT 範圍、連接器料號及 PCB 版本',
+  '確認 85 Ω 差動參考阻抗及測試治具要求',
+  '完成 TDR 差動阻抗檢查',
+  '完成 VNA 校正、S 參數量測及去嵌入',
+  '依 Version 0.7 正確限值檢查 Sdd21 插入損耗',
+  '依 Figure 6-21 DDRL 規格遮罩檢查 Sdd11／Sdd22',
+  '計算 DDNEXT 功率總和，納入連接器另一側的相鄰訊號對',
+  '若頻率域 DDNEXT 未符合要求，進一步評估 ccICNNEXT',
+  '依適用的 1 ps／2 ps 設計限值檢查 P／N 延遲偏斜',
+  '歸檔圖表、原始數據、校正紀錄及最終符合性摘要'
 ]
 const completedChecks = ref([])
 
@@ -364,6 +362,9 @@ function polyline(values, min, max) {
     return `${x},${y}`
   }).join(' ')
 }
+function statusLabel(status) {
+  return ({ PASS: '合格', FAIL: '不合格', Pending: '待確認', Example: '範例' })[status] || status
+}
 function statusColor(status) {
   return status === 'PASS' ? 'green-1' : status === 'FAIL' ? 'red-1' : status === 'Example' ? 'blue-1' : 'orange-1'
 }
@@ -375,27 +376,27 @@ function scrollTo(id) {
 }
 function exportSummary() {
   const rows = [
-    ['PCIe Gen5 M.2 SI Compliance Report'],
-    ['Specification', 'Revision 5.0 Version 0.7'],
-    ['Customer / project', customerName.value],
-    ['DUT', dutName.value || selectedDut.value],
-    ['PCB revision', boardRevision.value],
-    ['Test date', testDate.value],
-    ['BGA installation', bgaType.value],
-    ['Differential reference', `${reference.value} Ω`],
+    ['PCIe Gen5 M.2 訊號完整性符合性報告'],
+    ['規格版本', 'Revision 5.0 Version 0.7'],
+    ['客戶／專案', customerName.value],
+    ['DUT', dutName.value || (dutOptions.find(x => x.value === selectedDut.value)?.label ?? selectedDut.value)],
+    ['PCB 版本', boardRevision.value],
+    ['測試日期', testDate.value],
+    ['BGA 安裝方式', selectedBgaLabel.value],
+    ['差動參考阻抗', `${reference.value} Ω`],
     [],
-    ['Item', 'Requirement', 'Example / current result', 'Margin', 'Status'],
-    ...complianceRows.value.map(row => [row.name, row.requirement, row.result, row.margin, row.status]),
+    ['項目', '規格要求', '範例／目前結果', '裕量', '判定'],
+    ...complianceRows.value.map(row => [row.name, row.requirement, row.result, row.margin, statusLabel(row.status)]),
     [],
-    ['Notes', notes.value],
-    ['Disclaimer', 'Example values are illustrative only. Load actual DUT data and verify exact Version 0.7 limits before sign-off.']
+    ['備註', notes.value],
+    ['聲明', '所有範例數值僅供示意。正式簽核前請載入 DUT 實際數據，並確認 Version 0.7 的正確規格限值。']
   ]
   const csv = rows.map(row => row.map(value => `"${String(value ?? '').replaceAll('"', '""')}"`).join(',')).join('\n')
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = 'pcie-gen5-m2-si-compliance-summary.csv'
+  link.download = 'PCIe_Gen5_M2_SI符合性報告摘要.csv'
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -762,4 +763,3 @@ h1 {
   .metric-row { grid-template-columns: 1fr; }
 }
 </style>
-
