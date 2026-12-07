@@ -146,6 +146,8 @@ const routes = [
       { path: 'diary', component: () => import('components/diary.vue'), name: 'diary' },
       { path: 'PCIe', component: () => import('components/PCIe.vue'), name: 'PCIe' },
       { path: 'mortgage', component: () => import('components/mortgage.vue'), name: 'mortgage' },
+      { path: 'ProtelManual', component: () => import('components/ProtelManual.vue'), name: 'ProtelManual' },
+
 
 
       // joey 快速管道 ------
