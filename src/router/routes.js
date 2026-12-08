@@ -149,6 +149,7 @@ const routes = [
       { path: 'ProtelManual', component: () => import('components/ProtelManual.vue'), name: 'ProtelManual' },
       { path: 'proe4', component: () => import('components/proe4.vue'), name: 'proe4' },
       { path: 'keyboard', component: () => import('components/keyboard.vue'), name: 'keyboard' },
+      { path: 'HighFrequencyKnowledge', component: () => import('components/HighFrequencyKnowledge.vue'), name: 'HighFrequencyKnowledge' },
 
 
 
