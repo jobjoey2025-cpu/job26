@@ -147,6 +147,7 @@ const routes = [
       { path: 'PCIe', component: () => import('components/PCIe.vue'), name: 'PCIe' },
       { path: 'mortgage', component: () => import('components/mortgage.vue'), name: 'mortgage' },
       { path: 'ProtelManual', component: () => import('components/ProtelManual.vue'), name: 'ProtelManual' },
+      { path: 'proe4', component: () => import('components/proe4.vue'), name: 'proe4' },
 
 
 
