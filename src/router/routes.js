@@ -151,6 +151,7 @@ const routes = [
       { path: 'keyboard', component: () => import('components/keyboard.vue'), name: 'keyboard' },
       { path: 'HighFrequencyKnowledge', component: () => import('components/HighFrequencyKnowledge.vue'), name: 'HighFrequencyKnowledge' },
 
+      { path: '67Gpanel', component: () => import('components/67Gpanel.vue'), name: '67Gpanel' },
 
 
 

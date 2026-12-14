@@ -1,808 +1,746 @@
 <template>
-  <q-page class="bg-grey-2 q-pa-md">
-    <div class="page-container">
+  <!-- 目前 資料會存到 areas \ 希望改成 存到 proe4: -->
+  <!-- 總共需要修改 4 個地方（讀取、新增、更新、刪除）。
+// 讀取
+const areasRef = dbRef(db, "proe4");
+// 更新
+await update(dbRef(db, "proe4/" + editingId.value), payload);
+// 新增
+const createdRef = await push(dbRef(db, "proe4"), payload);
+// 刪除
+await remove(dbRef(db, "proe4/" + id)); -->
+  <q-page class="q-pa-md">
+    <!-- YT --- YT short 也拒絕連線 \ 要有 embed 才可以 -->
+    <!-- <div class="q-pa-md">
+      <div class="q-video">
+        <iframe
+          src="https://www.youtube.com/embed/k3_tw44QsZQ?rel=0"
+          frameborder="0"
+          allowfullscreen
+        />
+      </div>
+    </div> -->
+    <!-- YT --- -->
 
-      <!-- Header -->
-      <div class="row items-center justify-between q-mb-lg">
-        <div>
-          <div class="text-h5 text-weight-bold">
-            67G 04144 面板製作樣品
-          </div>
-          <div class="text-caption text-grey-7 q-mt-xs">
-            Panel Sample Manufacturing Management
-          </div>
-        </div>
-        <div class="row q-gutter-sm">
-          <q-btn outline color="primary" icon="print" label="列印" @click="printPage" />
-          <q-btn color="primary" icon="file_download" label="匯出 JSON" @click="exportJSON" />
+    <div class="editor-shell">
+      <div class="text-center q-mb-md">
+        <div class="text-h5 text-weight-medium">Firebase Image Map Editor</div>
+        <div class="text-caption text-grey-7 q-mt-xs">
+          點選熱區可查看資料與照片，也可新增、編輯或刪除熱區。
         </div>
       </div>
 
-      <!-- Project overview -->
-      <q-card flat bordered class="q-mb-md">
-        <q-card-section>
-          <div class="row items-center justify-between">
-            <div class="text-h6 text-weight-bold">
-              專案基本資料
-            </div>
-            <q-badge color="positive" label="Prj B 優先執行" />
-          </div>
+      <div class="row justify-center q-mb-md">
+        <q-btn :color="waitingCapture ? 'negative' : 'primary'" :icon="waitingCapture ? 'close' : 'add_location_alt'"
+          :label="waitingCapture ? '取消擷取' : '新增熱區'" @click="toggleCapture" />
+      </div>
 
-          <div class="row q-col-gutter-md q-mt-sm">
-            <div v-for="item in overview" :key="item.label" class="col-12 col-sm-6 col-md-3">
-              <div class="text-caption text-grey-7">
-                {{ item.label }}
+      <q-banner v-if="waitingCapture" dense rounded class="bg-blue-1 text-primary q-mb-md">
+        請在圖片上點選新熱區的中心位置。
+      </q-banner>
+
+      <q-linear-progress v-if="loadingAreas" indeterminate color="primary" />
+
+      <div class="map-wrapper q-mt-sm">
+        <div class="image-container" :class="{ 'capture-cursor': waitingCapture }">
+          <img ref="imageRef" :src="imageUrl" class="map-image" alt="熱區編輯底圖" draggable="false" @load="onImageLoad"
+            @error="onImageError" @click="onImageClick" />
+
+          <button v-for="area in mapData" :key="area.id" type="button" class="hotspot"
+            :class="{ selected: area.id === selectedAreaId }" :style="hotspotStyle(area)"
+            :aria-label="'選取熱區 ' + area.alt" @click.stop="selectArea(area)">
+            <q-tooltip>
+              <div class="text-weight-bold">{{ area.alt }}</div>
+              <div v-if="area.message">{{ area.message }}</div>
+              <div>
+                座標：{{ area.coords.x }}, {{ area.coords.y }}；半徑：{{
+                  area.coords.radius
+                }}
               </div>
-              <div class="text-subtitle1 text-weight-medium">
-                {{ item.value }}
+            </q-tooltip>
+          </button>
+
+          <div v-if="draftVisible" class="hotspot draft-hotspot" :style="hotspotStyle(editorArea)" aria-hidden="true" />
+        </div>
+      </div>
+
+      <q-banner v-if="!loadingAreas && !mapData.length" rounded class="bg-grey-2 text-grey-8 q-mt-md">
+        Firebase 中尚無熱區資料，請按「新增熱區」開始建立。
+      </q-banner>
+
+      <q-card v-if="selectedArea" bordered flat class="detail-card q-mt-lg">
+        <q-card-section>
+          <div class="row items-start no-wrap">
+            <div class="col">
+              <div class="text-h6">{{ selectedArea.alt }}</div>
+              <div v-if="selectedArea.message" class="text-body2 text-grey-7">
+                {{ selectedArea.message }}
+              </div>
+              <div class="text-caption text-grey-7 q-mt-xs">
+                座標：{{ selectedArea.coords.x }}, {{ selectedArea.coords.y }}；
+                半徑：{{ selectedArea.coords.radius }}
               </div>
             </div>
+            <q-btn flat round icon="edit" aria-label="編輯熱區" @click="openEditDialog(selectedArea)" />
           </div>
         </q-card-section>
-      </q-card>
 
-      <!-- Project A / B -->
-      <div class="text-h6 text-weight-bold q-mb-md">
-        製作方案比較
-      </div>
+        <q-separator />
 
-      <div class="row q-col-gutter-md q-mb-lg">
-        <div v-for="project in projects" :key="project.id" class="col-12 col-md-6">
-          <q-card flat bordered class="full-height" :class="project.id === 'B' ? 'active-project' : ''">
-            <q-img :src="project.image" height="190px" fit="contain" class="bg-grey-1" />
-            <q-card-section>
-              <div class="row items-center justify-between">
-                <div class="text-h6 text-weight-bold">
-                  {{ project.title }}
+        <q-card-section>
+          <div class="text-subtitle2 q-mb-sm">照片</div>
+          <div v-if="selectedArea.photos.length" class="photo-grid">
+            <q-img v-for="(photo, index) in selectedArea.photos" :key="[selectedArea.id, index, photo].join('-')"
+              :src="photo" :ratio="4 / 3" class="photo-thumb" loading="lazy" @click="openGallery(selectedArea, index)">
+              <template #error>
+                <div class="absolute-full flex flex-center bg-grey-3 text-grey-7">
+                  圖片載入失敗
                 </div>
-                <q-badge :color="project.id === 'B' ? 'positive' : 'grey-7'">
-                  {{ project.status }}
-                </q-badge>
+              </template>
+            </q-img>
+          </div>
+          <div v-else class="text-caption text-grey-6">
+            此熱區尚未加入照片。
+          </div>
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn flat color="negative" icon="delete" label="刪除" @click="requestDelete(selectedArea)" />
+          <q-btn flat color="primary" icon="edit" label="編輯" @click="openEditDialog(selectedArea)" />
+        </q-card-actions>
+      </q-card>
+    </div>
+
+    <q-dialog v-model="showEditor" @hide="resetEditor">
+      <q-card class="editor-dialog">
+        <q-form @submit.prevent="saveArea">
+          <q-card-section>
+            <div class="text-h6">{{ editorTitle }}</div>
+          </q-card-section>
+
+          <q-card-section class="q-gutter-md">
+            <q-input v-model="editorArea.alt" outlined autofocus label="名稱 *" maxlength="80" :rules="[
+              (value) => Boolean(String(value || '').trim()) || '請輸入名稱',
+            ]" />
+            <!-- <q-input
+              v-model="editorArea.message"
+              outlined
+              autogrow
+              label="訊息"
+              maxlength="500"
+            /> -->
+            <q-input v-model="editorArea.message" outlined type="textarea" autogrow label="訊息 - autogrow 文字越多時輸入框自動變大。"
+              maxlength="500" counter :input-style="{
+                minHeight: '200px',
+                lineHeight: '1.6',
+                lineHeight: '1.6',
+              }" />
+            <div class="row q-col-gutter-sm">
+              <div class="col-12 col-sm-4">
+                <q-input v-model.number="editorArea.coords.x" outlined type="number" label="X" min="0"
+                  :max="imageSize.width" />
+              </div>
+              <div class="col-12 col-sm-4">
+                <q-input v-model.number="editorArea.coords.y" outlined type="number" label="Y" min="0"
+                  :max="imageSize.height" />
+              </div>
+              <div class="col-12 col-sm-4">
+                <q-input v-model.number="editorArea.coords.radius" outlined type="number" label="半徑" min="1" />
+              </div>
+            </div>
+
+            <div>
+              <div class="row items-start q-col-gutter-sm">
+                <div class="col">
+                  <q-input v-model="newPhoto" outlined label="照片 URL" hint="僅接受 http:// 或 https:// 網址"
+                    @keyup.enter.prevent="addPhoto" />
+                </div>
+                <div class="col-auto">
+                  <q-btn outline color="primary" icon="add_photo_alternate" label="加入" class="photo-add-button"
+                    @click="addPhoto" />
+                </div>
               </div>
 
-              <div class="text-caption text-grey-7 q-mb-md">
-                {{ project.description }}
-              </div>
-
-              <q-list dense separator>
-                <q-item v-for="feature in project.features" :key="feature">
+              <q-list v-if="editorArea.photos.length" bordered separator class="rounded-borders q-mt-md">
+                <q-item v-for="(photo, index) in editorArea.photos" :key="[index, photo].join('-')">
                   <q-item-section avatar>
-                    <q-icon name="check_circle" color="primary" size="18px" />
+                    <q-img :src="photo" width="48px" height="36px" fit="cover" />
                   </q-item-section>
-                  <q-item-section>{{ feature }}</q-item-section>
+                  <q-item-section>
+                    <q-item-label lines="2">{{ photo }}</q-item-label>
+                  </q-item-section>
+                  <q-item-section side>
+                    <q-btn flat round dense color="negative" icon="delete" aria-label="移除照片"
+                      @click="removePhoto(index)" />
+                  </q-item-section>
                 </q-item>
               </q-list>
-            </q-card-section>
-          </q-card>
-        </div>
-      </div>
+            </div>
+          </q-card-section>
 
-      <!-- Prj B specifications -->
-      <q-card flat bordered class="q-mb-lg">
-        <q-card-section>
-          <div class="text-h6 text-weight-bold">
-            Prj B｜雷射雕刻加工規格
-          </div>
-          <div class="text-caption text-grey-7">
-            Laser Engraving Specification
+          <q-card-actions align="right" class="q-pa-md">
+            <q-btn flat label="取消" :disable="savingArea" v-close-popup />
+            <q-btn v-if="editorMode === 'edit'" flat color="negative" label="刪除" :disable="savingArea"
+              @click="requestEditorDelete" />
+            <q-btn color="primary" type="submit" label="儲存" :loading="savingArea" />
+          </q-card-actions>
+        </q-form>
+      </q-card>
+    </q-dialog>
+
+    <q-dialog v-model="showDeleteConfirm" persistent @hide="clearDeleteRequest">
+      <q-card style="width: 420px; max-width: 92vw">
+        <q-card-section class="row items-center">
+          <q-avatar icon="warning" color="negative" text-color="white" />
+          <div class="col q-ml-md">
+            <div class="text-h6">確認刪除</div>
+            <div class="text-body2">
+              確定要刪除「{{ pendingDeleteName }}」嗎？此動作無法復原。
+            </div>
           </div>
         </q-card-section>
+        <q-card-actions align="right">
+          <q-btn flat label="取消" :disable="deletingArea" v-close-popup />
+          <q-btn color="negative" label="刪除" :loading="deletingArea" @click="confirmDelete" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
 
+    <q-dialog v-model="showGallery" maximized>
+      <q-card class="column">
+        <q-card-section class="row items-center">
+          <div class="text-h6">{{ galleryTitle }}</div>
+          <q-space />
+          <q-btn icon="close" flat round dense aria-label="關閉相簿" v-close-popup />
+        </q-card-section>
         <q-separator />
-
-        <q-card-section>
-          <div class="row q-col-gutter-md">
-            <div v-for="item in specifications" :key="item.label" class="col-6 col-md-3">
-              <div class="spec-box">
-                <div class="text-caption text-grey-7">
-                  {{ item.label }}
-                </div>
-                <div class="text-subtitle1 text-weight-bold">
-                  {{ item.value }}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <q-banner class="bg-blue-1 text-blue-10 q-mt-md rounded-borders">
-            <template v-slot:avatar>
-              <q-icon name="info" />
-            </template>
-            PDF 圖檔中白色字體為需要雷射雕刻的部分。
-            加工前請確認文字、商標、位置及雕刻顯色效果。
-          </q-banner>
+        <q-card-section class="col q-pa-none">
+          <q-carousel v-model="currentSlide" animated arrows navigation swipeable infinite class="full-height bg-black">
+            <q-carousel-slide v-for="(photo, index) in galleryPhotos" :key="[index, photo].join('-')" :name="index"
+              class="flex flex-center q-pa-lg">
+              <img :src="photo" class="gallery-image" alt="熱區照片" />
+            </q-carousel-slide>
+          </q-carousel>
         </q-card-section>
       </q-card>
-
-      <!-- Laser reference images -->
-      <q-card flat bordered class="q-mb-lg">
-        <q-card-section>
-          <div class="text-h6 text-weight-bold">
-            雷射雕刻與材質參考
-          </div>
-        </q-card-section>
-
-        <q-card-section>
-          <div class="row q-col-gutter-md">
-            <div v-for="(img, index) in referenceImages" :key="index" class="col-12 col-sm-6">
-              <q-img :src="img.url" :ratio="1.5" fit="contain" class="bg-grey-1 rounded-borders"
-                @click="openImage(img.url)" style="cursor:pointer" />
-              <div class="text-caption text-grey-7 q-mt-xs">
-                {{ img.title }}
-              </div>
-            </div>
-          </div>
-        </q-card-section>
-      </q-card>
-
-      <!-- Quotation -->
-      <q-card flat bordered class="q-mb-lg">
-        <q-card-section>
-          <div class="text-h6 text-weight-bold">
-            雷射雕刻報價紀錄
-          </div>
-        </q-card-section>
-
-        <q-card-section>
-          <div class="row items-center q-col-gutter-md">
-            <div class="col-12 col-md-5">
-              <div class="text-caption text-grey-7">
-                雷翊科技有限公司
-              </div>
-              <div class="text-h3 text-positive text-weight-bold">
-                NT$ 1,050
-              </div>
-              <div class="text-caption text-grey-7">
-                1 片／含稅
-              </div>
-            </div>
-
-            <div class="col-12 col-md-7">
-              <q-markup-table flat bordered>
-                <tbody>
-                  <tr>
-                    <td>加工數量</td>
-                    <td class="text-weight-bold">1 片</td>
-                  </tr>
-                  <tr>
-                    <td>報價金額</td>
-                    <td>NT$ 1,050</td>
-                  </tr>
-                  <tr>
-                    <td>稅金</td>
-                    <td>含稅</td>
-                  </tr>
-                  <tr>
-                    <td>基本費</td>
-                    <td>1 小時基本費</td>
-                  </tr>
-                </tbody>
-              </q-markup-table>
-            </div>
-          </div>
-
-          <q-banner class="bg-orange-1 text-orange-10 q-mt-md rounded-borders">
-            <template v-slot:avatar>
-              <q-icon name="warning" />
-            </template>
-            待確認：1,050 元是否已包含原報價單的改字費用，
-            避免重複計價。
-          </q-banner>
-        </q-card-section>
-      </q-card>
-
-      <!-- Vendors -->
-      <div class="text-h6 text-weight-bold q-mb-md">
-        供應商資料
-      </div>
-
-      <div class="row q-col-gutter-md q-mb-lg">
-        <div v-for="vendor in vendors" :key="vendor.name" class="col-12 col-md-6">
-          <q-card flat bordered class="full-height">
-            <q-card-section>
-              <div class="row items-center justify-between">
-                <div class="text-subtitle1 text-weight-bold">
-                  {{ vendor.name }}
-                </div>
-                <q-badge v-if="vendor.status" color="positive">
-                  {{ vendor.status }}
-                </q-badge>
-              </div>
-
-              <q-separator class="q-my-sm" />
-
-              <div v-for="contact in vendor.contacts" :key="contact.label" class="row q-py-xs">
-                <div class="col-4 text-grey-7 text-caption">
-                  {{ contact.label }}
-                </div>
-                <div class="col-8 text-body2">
-                  {{ contact.value }}
-                </div>
-              </div>
-
-              <div v-if="vendor.website" class="q-mt-sm">
-                <q-btn flat dense color="primary" icon="language" label="官方網站" :href="vendor.website" target="_blank" />
-              </div>
-            </q-card-section>
-          </q-card>
-        </div>
-      </div>
-
-      <!-- Brand references -->
-      <!-- <q-card flat bordered class="q-mb-lg">
-        <q-card-section>
-          <div class="text-h6 text-weight-bold">
-            零件品牌標誌參考
-          </div>
-        </q-card-section>
-
-        <q-list separator>
-          <q-item v-for="brand in brands" :key="brand.name" clickable tag="a" :href="brand.url" target="_blank">
-            <q-item-section avatar>
-              <q-icon name="business" color="primary" />
-            </q-item-section>
-            <q-item-section>
-              <q-item-label class="text-weight-medium">
-                {{ brand.name }}
-              </q-item-label>
-              <q-item-label caption>
-                {{ brand.url }}
-              </q-item-label>
-            </q-item-section>
-            <q-item-section side>
-              <q-icon name="open_in_new" />
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </q-card> -->
-
-      <!-- Brand references -->
-      <q-card flat bordered class="q-mb-lg">
-        <q-card-section>
-          <div class="text-h6 text-weight-bold">
-            零件品牌標誌參考
-          </div>
-          <div class="text-caption text-grey-7">
-            Brand Logo Reference
-          </div>
-        </q-card-section>
-
-        <q-separator />
-
-        <q-list separator>
-          <q-item v-for="brand in brands" :key="brand.name" clickable tag="a" :href="brand.url" target="_blank"
-            class="q-py-md">
-            <!-- Logo Image -->
-            <q-item-section avatar>
-              <div class="brand-logo-box">
-                <q-img v-if="brand.image" :src="brand.image" fit="contain" width="100%" height="100%" />
-                <q-icon v-else name="business" color="grey-6" size="36px" />
-              </div>
-            </q-item-section>
-
-            <!-- Brand Information -->
-            <q-item-section>
-              <q-item-label class="text-subtitle1 text-weight-bold">
-                {{ brand.name }}
-              </q-item-label>
-
-              <q-item-label caption>
-                {{ brand.description }}
-              </q-item-label>
-
-              <q-item-label caption class="text-primary">
-                {{ brand.url }}
-              </q-item-label>
-            </q-item-section>
-
-            <!-- External Link -->
-            <q-item-section side>
-              <q-icon name="open_in_new" color="grey-7" />
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </q-card>
-
-      <!-- CAD / PDF files -->
-      <q-card flat bordered class="q-mb-lg">
-        <q-card-section>
-          <div class="text-h6 text-weight-bold">
-            圖面與參考資料
-          </div>
-          <div class="text-caption text-grey-7">
-            CAD / PDF / 3D Reference
-          </div>
-        </q-card-section>
-
-        <q-markup-table flat separator="horizontal">
-          <thead>
-            <tr>
-              <th class="text-left">資料名稱</th>
-              <th class="text-left">格式</th>
-              <th class="text-left">用途</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="file in files" :key="file.name">
-              <td>{{ file.name }}</td>
-              <td>
-                <q-badge color="blue-grey">
-                  {{ file.format }}
-                </q-badge>
-              </td>
-              <td>{{ file.description }}</td>
-            </tr>
-          </tbody>
-        </q-markup-table>
-
-        <q-card-section>
-          <div class="text-caption text-grey-7">
-            注意：此處為圖檔清單紀錄，尚未附加實際 DWG / PDF 檔案。
-          </div>
-        </q-card-section>
-      </q-card>
-
-      <!-- Prj A dimensions -->
-      <q-card flat bordered class="q-mb-lg">
-        <q-card-section>
-          <div class="text-h6 text-weight-bold">
-            Prj A｜面板尺寸修改紀錄
-          </div>
-          <div class="text-caption text-grey-7">
-            Structural Modification
-          </div>
-        </q-card-section>
-
-        <q-card-section>
-          <div class="row q-col-gutter-md">
-            <div v-for="item in dimensions" :key="item.label" class="col-6 col-md-3">
-              <div class="spec-box">
-                <div class="text-caption text-grey-7">
-                  {{ item.label }}
-                </div>
-                <div class="text-h6 text-primary text-weight-bold">
-                  {{ item.value }}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <q-list separator class="q-mt-md">
-            <q-item v-for="item in modificationNotes" :key="item">
-              <q-item-section avatar>
-                <q-icon name="build" color="primary" />
-              </q-item-section>
-              <q-item-section>{{ item }}</q-item-section>
-            </q-item>
-          </q-list>
-        </q-card-section>
-      </q-card>
-
-      <!-- Manufacturing checklist -->
-      <!-- <q-card flat bordered class="q-mb-lg">
-        <q-card-section>
-          <div class="row items-center justify-between">
-            <div>
-              <div class="text-h6 text-weight-bold">
-                Prj B｜製作進度追蹤
-              </div>
-              <div class="text-caption text-grey-7">
-                Manufacturing Checklist
-              </div>
-            </div>
-            <q-badge color="primary">
-              {{ completedCount }} / {{ tasks.length }} 完成
-            </q-badge>
-          </div>
-
-          <q-linear-progress :value="progress" color="positive" size="10px" rounded class="q-mt-md" />
-
-          <div class="text-caption text-grey-7 q-mt-xs">
-            完成率 {{ Math.round(progress * 100) }}%
-          </div>
-        </q-card-section>
-
-        <q-separator />
-
-        <q-card-section>
-          <q-list separator>
-            <q-item v-for="task in tasks" :key="task.id">
-              <q-item-section avatar>
-                <q-checkbox v-model="task.done" color="positive" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label :class="task.done ? 'text-grey-6' : 'text-weight-medium'">
-                  {{ task.title }}
-                </q-item-label>
-              </q-item-section>
-              <q-item-section side>
-                <q-badge :color="task.done ? 'positive' : 'grey-6'">
-                  {{ task.done ? '完成' : '待處理' }}
-                </q-badge>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-card-section>
-      </q-card> -->
-
-      <!-- Conclusion -->
-      <q-card flat bordered class="bg-blue-grey-10 text-white q-mb-lg">
-        <q-card-section>
-          <div class="text-h6 text-weight-bold">
-            專案執行結論
-          </div>
-          <q-separator dark class="q-my-md" />
-          <div class="text-body1">
-            目前優先採用 Prj B 原面板方案，
-            沿用既有設計與報價，增加文字雷射雕刻加工。
-          </div>
-          <q-list dark dense class="q-mt-sm">
-            <q-item v-for="(item, index) in conclusions" :key="index">
-              <q-item-section avatar>
-                <q-icon name="check_circle" color="light-green-4" />
-              </q-item-section>
-              <q-item-section>{{ item }}</q-item-section>
-            </q-item>
-          </q-list>
-        </q-card-section>
-      </q-card>
-
-      <div class="text-center text-caption text-grey-6 q-py-md">
-        67G 04144 Panel Sample Management
-      </div>
-
-    </div>
+    </q-dialog>
   </q-page>
 </template>
 
 <script setup>
-import { computed, reactive } from 'vue'
-import { useQuasar } from 'quasar'
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import { onValue, push, ref as dbRef, remove, update } from "firebase/database";
+import { useQuasar } from "quasar";
+import { db } from "boot/firebase_imgmap";
 
-const $q = useQuasar()
+const $q = useQuasar();
 
-// 專案基本資料
-const overview = [
-  { label: '專案名稱', value: '67G 04144 面板' },
-  { label: '目前方案', value: 'Prj B 原面板方案' },
-  { label: '樣品數量', value: '1 片' },
-  { label: '預計交貨', value: '1 月' },
-  { label: '面板尺寸', value: '427.5 × 351.5 mm' },
-  { label: '主要加工', value: '雷射雕刻' },
-  { label: '材料', value: '鋁 T6' },
-  { label: '表面處理', value: '烤漆' }
-]
+// const imageUrl = "https://picsum.photos/seed/firebase-image-map/500/300";
+const imageUrl =
+  "https://lh3.googleusercontent.com/d/1O1Gas6dnhnh5dxGudu5zTVXgoniRwHvf=w1200";
+// joey modify ---
+const imageRef = ref(null);
+const imageSize = ref({ width: 500, height: 300 });
 
-// 方案比較
-const projects = [
-  {
-    id: 'A',
-    title: 'Prj A',
-    status: '備用方案',
-    description: '面板結構修改及外觀調整',
-    image: 'https://lh3.googleusercontent.com/d/1O1Gas6dnhnh5dxGudu5zTVXgoniRwHvf=w1200',
-    features: [
-      '表面材質：鋁色陽極處理',
-      '保留原有孔位',
-      '增加左右對稱把手',
-      '上方增加 15 mm',
-      '下方增加 10 mm',
-      '左右對稱增加，總長 485 mm'
-    ]
-  },
-  {
-    id: 'B',
-    title: 'Prj B',
-    status: '優先執行',
-    description: '沿用原面板，增加文字雷射雕刻',
-    image: 'https://lh3.googleusercontent.com/d/1Ta01lk0TVsO5b2Fawpi04gXUVHHr_5Ep=w1200',
-    features: [
-      '原本方案先 GO',
-      '沿用原報價單並增加改字',
-      '材料：鋁 T6',
-      '表面處理：烤漆',
-      '尺寸：427.5 × 351.5 mm',
-      '數量：1 片'
-    ]
-  }
-]
+const mapData = ref([]);
+const selectedAreaId = ref(null);
+const loadingAreas = ref(true);
+const waitingCapture = ref(false);
 
-// Prj B 規格
-const specifications = [
-  { label: '加工方式', value: '雷射雕刻' },
-  { label: '材料', value: '鋁 T6' },
-  { label: '表面處理', value: '烤漆' },
-  { label: '數量', value: '1 片' },
-  { label: '長度', value: '427.5 mm' },
-  { label: '寬度', value: '351.5 mm' },
-  { label: '雕刻內容', value: 'PDF 白色文字' },
-  { label: '參考圖面', value: 'GSW-04144-67R1-G6.pdf' }
-]
+const showEditor = ref(false);
+const editorMode = ref("create");
+const editingId = ref(null);
+const editorArea = ref(createEmptyArea());
+const draftVisible = ref(false);
+const newPhoto = ref("");
+const savingArea = ref(false);
 
-// 參考圖片
-const referenceImages = [
-  {
-    title: '雷射雕刻畫面 1',
-    url: 'https://lh3.googleusercontent.com/d/1Ta01lk0TVsO5b2Fawpi04gXUVHHr_5Ep=w1200'
-  },
-  {
-    title: '雷射雕刻畫面 2',
-    url: 'https://lh3.googleusercontent.com/d/16kdwh_1x3hFgMgmQQMj1OUVwnIVElpjP=w1200'
-  },
-  {
-    title: '鋁材質參考 1',
-    url: 'https://lh3.googleusercontent.com/d/1dMwvafQ89BPhV3Fvj9rvhI-pPgK7VNX9=w1200'
-  },
-  {
-    title: '鋁材質參考 2',
-    url: 'https://lh3.googleusercontent.com/d/1hENl7cjbNNBlM8tEpa-fjVjY6JZGLgA-=w1200'
-  }
-]
+const showDeleteConfirm = ref(false);
+const pendingDeleteId = ref(null);
+const pendingDeleteName = ref("");
+const deletingArea = ref(false);
 
-// 供應商
-const vendors = [
-  {
-    name: '雷翊科技有限公司',
-    status: '已取得報價',
-    contacts: [
-      { label: '聯絡人', value: '林明政' },
-      { label: '手機', value: '0932-205-745' },
-      { label: '電話', value: '03-350-2227' },
-      { label: '傳真', value: '03-350-9527' },
-      { label: '地址', value: '桃園市龜山區紅寶一街18號1樓' },
-      { label: '統編', value: '28535146' },
-      { label: 'Email', value: 'lae.leo@msa.hinet.net' }
-    ]
-  },
-  // {
-  //   name: '展群',
-  //   contacts: [
-  //     { label: '聯絡人', value: '朱秉豐' },
-  //     { label: '手機', value: '0905-313-887' }
-  //   ]
-  // },
-  // {
-  //   name: '翔達',
-  //   contacts: [
-  //     { label: '聯絡人', value: '溫先生' },
-  //     { label: '加工項目', value: '鈑金加工' },
-  //     { label: '備註', value: '具 CNC 加工能力，但 CNC 為外包' }
-  //   ]
-  // },
-  // {
-  //   name: '展創科技模型',
-  //   website: 'https://www.maxmodel.com.tw/',
-  //   contacts: [
-  //     { label: '電話', value: '+886-2-2950-4488' },
-  //     { label: 'Email', value: 'service@maxmodel.com.tw' },
-  //     { label: '服務', value: '模型製作' }
-  //   ]
-  // }
-]
+const showGallery = ref(false);
+const galleryPhotos = ref([]);
+const galleryTitle = ref("");
+const currentSlide = ref(0);
 
-// 品牌
-// const brands = [
-//   {
-//     name: 'Radiall',
-//     url: 'https://www.radiall.com/'
-//   },
-//   {
-//     name: 'Keysight',
-//     url: 'https://www.keysight.com/tw/zh/home.html'
-//   },
-//   {
-//     name: '西科',
-//     url: 'https://www.szxike.com/en/waveguide-switch'
-//   }
-// ]
-const brands = [
-  {
-    name: 'Radiall',
-    description: 'RF Connector / Microwave Components',
-    url: 'https://www.radiall.com/',
-    image: 'https://lh3.googleusercontent.com/d/1XMCHMghJW0qYFeoNpE6SrYUxM9vWU-Q8=w1200'
-  },
-  {
-    name: 'Keysight',
-    description: 'Test & Measurement Equipment',
-    url: 'https://www.keysight.com/tw/zh/home.html',
-    image: 'https://lh3.googleusercontent.com/d/1-QDIZQfGTc5DYTJns0OC68nAnOwe14oc=w1200'
-  },
-  {
-    name: '西科',
-    description: 'Waveguide Switch',
-    url: 'https://www.szxike.com/en/waveguide-switch',
-    image: 'https://lh3.googleusercontent.com/d/1OPa3j4lMrMqbC1L2lIxZTFC-I6mFA5oT=w1200'
-  }
-]
+let stopAreasListener = null;
 
+const selectedArea = computed(() =>
+  mapData.value.find((area) => area.id === selectedAreaId.value)
+);
 
-// 圖面資料
-const files = [
-  {
-    name: 'G115-0325-01B(GSW_04144_面板_8U_PC版)',
-    format: 'DWG',
-    description: '有尺寸 CAD 圖'
-  },
-  {
-    name: 'GSW_04144_面板',
-    format: 'DWG',
-    description: '原始面板圖'
-  },
-  {
-    name: 'GSW-04144-67R1-G6',
-    format: 'PDF',
-    description: '雷射雕刻文字依據'
-  },
-  {
-    name: '3D Wolf',
-    format: '3D',
-    description: '外觀模型參考'
-  }
-]
+const editorTitle = computed(() =>
+  editorMode.value === "edit" ? "編輯熱區" : "新增熱區"
+);
 
-// Prj A 尺寸
-const dimensions = [
-  { label: '上方增加', value: '+15 mm' },
-  { label: '下方增加', value: '+10 mm' },
-  { label: '左右延伸', value: '對稱增加' },
-  { label: '總長', value: '485 mm' }
-]
+onMounted(() => {
+  listenAreas();
+});
 
-const modificationNotes = [
-  '保留原有孔位',
-  '增加左右對稱把手',
-  '表面材質採用鋁色陽極處理',
-  '鈑金及 CNC 加工需求'
-]
+onUnmounted(() => {
+  stopAreasListener?.();
+});
 
-// 製作進度
-const tasks = reactive([
-  { id: 1, title: '確認 Prj B 原始面板圖面版本', done: false },
-  { id: 2, title: '確認 PDF 白色文字與雷射雕刻範圍', done: false },
-  { id: 3, title: '確認鋁 T6 材料與烤漆顏色', done: false },
-  { id: 4, title: '確認雷射雕刻後文字顯色效果', done: false },
-  { id: 5, title: '確認雷翊科技 1,050 元含稅報價', done: false },
-  { id: 6, title: '確認是否包含原報價單改字費用', done: false },
-  { id: 7, title: '確認 1 月交貨日期', done: false },
-  { id: 8, title: '完成樣品加工與外觀驗收', done: false }
-])
-
-const completedCount = computed(() =>
-  tasks.filter(task => task.done).length
-)
-
-const progress = computed(() =>
-  tasks.length ? completedCount.value / tasks.length : 0
-)
-
-const conclusions = [
-  '沿用既有面板設計',
-  '採用鋁 T6、烤漆表面',
-  '依照 PDF 白色文字進行雷射雕刻',
-  '雷翊科技目前報價 1,050 元（含稅）',
-  '目標 1 月交貨',
-  'Prj A 結構修改保留為後續方案'
-]
-
-// 開啟參考圖片
-function openImage(url) {
-  window.open(url, '_blank')
+function createEmptyArea(x = 0, y = 0) {
+  return {
+    shape: "circle",
+    alt: "",
+    message: "",
+    photos: [],
+    coords: { x, y, radius: 20 },
+  };
 }
 
-// 列印
-function printPage() {
-  window.print()
+function cloneArea(area) {
+  return {
+    shape: "circle",
+    alt: area.alt,
+    message: area.message,
+    photos: [...area.photos],
+    coords: { ...area.coords },
+  };
 }
 
-// 匯出 JSON
-function exportJSON() {
-  const data = {
-    project: '67G 04144 面板',
-    selectedProject: 'Prj B',
-    overview,
-    projects,
-    specifications,
-    vendors,
-    brands,
-    files,
-    dimensions,
-    tasks: tasks.map(task => ({ ...task })),
-    progress: {
-      completed: completedCount.value,
-      total: tasks.length,
-      percentage: Math.round(progress.value * 100)
+function normalizeArea(id, value) {
+  const source = value && typeof value === "object" ? value : {};
+  const coords =
+    source.coords && typeof source.coords === "object" ? source.coords : {};
+  const rawPhotos = Array.isArray(source.photos)
+    ? source.photos
+    : source.photos && typeof source.photos === "object"
+      ? Object.values(source.photos)
+      : [];
+
+  return {
+    id,
+    shape: "circle",
+    alt:
+      typeof source.alt === "string" && source.alt.trim()
+        ? source.alt
+        : "未命名熱區",
+    message: typeof source.message === "string" ? source.message : "",
+    photos: rawPhotos.filter(
+      (photo) => typeof photo === "string" && photo.trim()
+    ),
+    coords: {
+      x: finiteNumber(coords.x, 0),
+      y: finiteNumber(coords.y, 0),
+      radius: Math.max(1, finiteNumber(coords.radius, 20)),
     },
-    quotation: {
-      vendor: '雷翊科技有限公司',
-      quantity: 1,
-      price: 1050,
-      taxIncluded: true
+  };
+}
+
+function finiteNumber(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function listenAreas() {
+  // const areasRef = dbRef(db, "areas");
+  const areasRef = dbRef(db, "67G");
+
+  stopAreasListener = onValue(
+    areasRef,
+    (snapshot) => {
+      const data = snapshot.val();
+      const nextAreas =
+        data && typeof data === "object"
+          ? Object.entries(data).map(([id, value]) => normalizeArea(id, value))
+          : [];
+
+      mapData.value = nextAreas;
+      loadingAreas.value = false;
+
+      const selectionStillExists = nextAreas.some(
+        (area) => area.id === selectedAreaId.value
+      );
+
+      if (!selectionStillExists) {
+        selectedAreaId.value = nextAreas[0]?.id ?? null;
+      }
+    },
+    (error) => {
+      loadingAreas.value = false;
+      notifyError(error, "無法載入 Firebase 熱區資料");
     }
+  );
+}
+
+function onImageLoad() {
+  const width = imageRef.value?.naturalWidth;
+  const height = imageRef.value?.naturalHeight;
+
+  if (width && height) {
+    imageSize.value = { width, height };
   }
+}
 
-  const blob = new Blob(
-    [JSON.stringify(data, null, 2)],
-    { type: 'application/json;charset=utf-8' }
-  )
+function onImageError() {
+  $q.notify({
+    type: "negative",
+    message: "底圖載入失敗，請檢查網路或更換圖片網址。",
+  });
+}
 
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
+function hotspotStyle(area) {
+  const width = imageSize.value.width || 500;
+  const height = imageSize.value.height || 300;
+  const x = finiteNumber(area?.coords?.x, 0);
+  const y = finiteNumber(area?.coords?.y, 0);
+  const radius = Math.max(1, finiteNumber(area?.coords?.radius, 20));
 
-  link.href = url
-  link.download = '67G_04144_Panel_Sample.json'
-  link.click()
+  return {
+    left: clamp((x / width) * 100, 0, 100) + "%",
+    top: clamp((y / height) * 100, 0, 100) + "%",
+    width: clamp(((radius * 2) / width) * 100, 1, 100) + "%",
+  };
+}
 
-  URL.revokeObjectURL(url)
+function clamp(value, minimum, maximum) {
+  return Math.min(Math.max(value, minimum), maximum);
+}
+
+function toggleCapture() {
+  waitingCapture.value = !waitingCapture.value;
 
   $q.notify({
-    type: 'positive',
-    message: 'JSON 匯出完成'
-  })
+    type: waitingCapture.value ? "info" : "warning",
+    message: waitingCapture.value
+      ? "請點選圖片上的熱區中心。"
+      : "已取消擷取座標。",
+  });
+}
+
+function onImageClick(event) {
+  if (!waitingCapture.value || !imageRef.value) return;
+
+  const rect = imageRef.value.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const x = Math.round(
+    ((event.clientX - rect.left) / rect.width) * imageSize.value.width
+  );
+  const y = Math.round(
+    ((event.clientY - rect.top) / rect.height) * imageSize.value.height
+  );
+
+  waitingCapture.value = false;
+  editorMode.value = "create";
+  editingId.value = null;
+  editorArea.value = createEmptyArea(
+    clamp(x, 0, imageSize.value.width),
+    clamp(y, 0, imageSize.value.height)
+  );
+  newPhoto.value = "";
+  draftVisible.value = true;
+  showEditor.value = true;
+}
+
+function selectArea(area) {
+  selectedAreaId.value = area.id;
+}
+
+function openEditDialog(area) {
+  waitingCapture.value = false;
+  selectedAreaId.value = area.id;
+  editorMode.value = "edit";
+  editingId.value = area.id;
+  editorArea.value = cloneArea(area);
+  newPhoto.value = "";
+  draftVisible.value = true;
+  showEditor.value = true;
+}
+
+function resetEditor() {
+  editorMode.value = "create";
+  editingId.value = null;
+  editorArea.value = createEmptyArea();
+  newPhoto.value = "";
+  draftVisible.value = false;
+  savingArea.value = false;
+}
+
+function addPhoto() {
+  const url = newPhoto.value.trim();
+  if (!url) return;
+
+  if (!isHttpUrl(url)) {
+    $q.notify({
+      type: "warning",
+      message: "請輸入有效的 http:// 或 https:// 照片網址。",
+    });
+    return;
+  }
+
+  if (editorArea.value.photos.includes(url)) {
+    $q.notify({ type: "warning", message: "此照片網址已經加入。" });
+    return;
+  }
+
+  editorArea.value.photos.push(url);
+  newPhoto.value = "";
+}
+
+function isHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function removePhoto(index) {
+  editorArea.value.photos.splice(index, 1);
+}
+
+function buildPayload() {
+  const alt = editorArea.value.alt.trim();
+  const message = editorArea.value.message.trim();
+  const x = Number(editorArea.value.coords.x);
+  const y = Number(editorArea.value.coords.y);
+  const radius = Number(editorArea.value.coords.radius);
+
+  if (!alt) {
+    $q.notify({ type: "warning", message: "請輸入熱區名稱。" });
+    return null;
+  }
+
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    x < 0 ||
+    y < 0 ||
+    x > imageSize.value.width ||
+    y > imageSize.value.height
+  ) {
+    $q.notify({ type: "warning", message: "X、Y 座標超出圖片範圍。" });
+    return null;
+  }
+
+  if (!Number.isFinite(radius) || radius <= 0) {
+    $q.notify({ type: "warning", message: "半徑必須大於 0。" });
+    return null;
+  }
+
+  return {
+    shape: "circle",
+    alt,
+    message,
+    photos: [...editorArea.value.photos],
+    coords: {
+      x: Math.round(x),
+      y: Math.round(y),
+      radius: Math.round(radius),
+    },
+  };
+}
+
+async function saveArea() {
+  if (savingArea.value) return;
+
+  const payload = buildPayload();
+  if (!payload) return;
+
+  savingArea.value = true;
+
+  try {
+    if (editorMode.value === "edit") {
+      if (!editingId.value) throw new Error("找不到要更新的熱區 ID。");
+
+      // await update(dbRef(db, "areas/" + editingId.value), payload);
+      await update(dbRef(db, "67G/" + editingId.value), payload);
+
+      selectedAreaId.value = editingId.value;
+      $q.notify({ type: "positive", message: "熱區已更新。" });
+    } else {
+      // const createdRef = await push(dbRef(db, "areas"), payload);
+      const createdRef = await push(dbRef(db, "67G"), payload);
+
+      selectedAreaId.value = createdRef.key;
+      $q.notify({ type: "positive", message: "熱區已新增。" });
+    }
+
+    showEditor.value = false;
+  } catch (error) {
+    notifyError(error, "無法儲存熱區");
+  } finally {
+    savingArea.value = false;
+  }
+}
+
+function requestEditorDelete() {
+  if (!editingId.value) return;
+
+  requestDelete({
+    id: editingId.value,
+    alt: editorArea.value.alt || "未命名熱區",
+  });
+}
+
+function requestDelete(area) {
+  if (!area?.id) return;
+
+  pendingDeleteId.value = area.id;
+  pendingDeleteName.value = area.alt || "未命名熱區";
+  showDeleteConfirm.value = true;
+}
+
+function clearDeleteRequest() {
+  if (deletingArea.value) return;
+
+  pendingDeleteId.value = null;
+  pendingDeleteName.value = "";
+}
+
+async function confirmDelete() {
+  const id = pendingDeleteId.value;
+  if (!id || deletingArea.value) return;
+
+  deletingArea.value = true;
+  const wasSelected = selectedAreaId.value === id;
+  if (wasSelected) selectedAreaId.value = null;
+
+  try {
+    // await remove(dbRef(db, "areas/" + id));
+    await remove(dbRef(db, "67G/" + id));
+
+    if (editingId.value === id) {
+      showEditor.value = false;
+    }
+
+    showDeleteConfirm.value = false;
+    $q.notify({ type: "positive", message: "熱區已刪除。" });
+  } catch (error) {
+    if (wasSelected) selectedAreaId.value = id;
+    notifyError(error, "無法刪除熱區");
+  } finally {
+    deletingArea.value = false;
+  }
+}
+
+function openGallery(area, startIndex = 0) {
+  if (!area.photos.length) {
+    $q.notify({ type: "warning", message: "此熱區沒有照片。" });
+    return;
+  }
+
+  galleryPhotos.value = [...area.photos];
+  galleryTitle.value = area.alt;
+  currentSlide.value = clamp(startIndex, 0, area.photos.length - 1);
+  showGallery.value = true;
+}
+
+function notifyError(error, fallbackMessage) {
+  console.error(error);
+  $q.notify({
+    type: "negative",
+    message: error?.message || fallbackMessage,
+  });
 }
 </script>
 
 <style scoped>
-.page-container {
-  max-width: 1280px;
+.editor-shell {
+  width: 100%;
+  max-width: 760px;
   margin: 0 auto;
 }
 
-.active-project {
-  border: 2px solid #21ba45;
+.map-wrapper {
+  text-align: center;
 }
 
-.spec-box {
-  height: 100%;
-  min-height: 76px;
-  padding: 12px;
-  border-radius: 8px;
-  background: #f3f5f7;
-}
-
-@media print {
-  .page-container {
-    max-width: 100%;
-  }
-
-  .q-btn {
-    display: none !important;
-  }
-
-  .q-card {
-    break-inside: avoid;
-    box-shadow: none !important;
-  }
-
-  body {
-    background: white !important;
-  }
-}
-
-/* ------ */
-.brand-logo-box {
-  width: 100px;
-  height: 70px;
-  padding: 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+.image-container {
+  position: relative;
+  display: inline-block;
+  width: 500px;
+  max-width: 100%;
   overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 18%);
+  line-height: 0;
 }
 
-.brand-logo-box img {
+.map-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.capture-cursor,
+.capture-cursor .map-image {
+  cursor: crosshair;
+}
+
+.hotspot {
+  position: absolute;
+  z-index: 2;
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  background: rgb(220 38 38 / 50%);
+  box-shadow: 0 0 0 2px rgb(220 38 38 / 85%);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.hotspot:hover,
+.hotspot:focus-visible,
+.hotspot.selected {
+  z-index: 3;
+  transform: translate(-50%, -50%) scale(1.12);
+  background: rgb(220 38 38 / 75%);
+  outline: none;
+}
+
+.hotspot.selected {
+  box-shadow: 0 0 0 3px white, 0 0 0 5px rgb(25 118 210 / 90%);
+}
+
+.draft-hotspot {
+  z-index: 4;
+  border-style: dashed;
+  background: rgb(25 118 210 / 35%);
+  box-shadow: 0 0 0 2px rgb(25 118 210 / 90%);
+  pointer-events: none;
+}
+
+.detail-card {
+  width: 100%;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.photo-thumb {
+  overflow: hidden;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.editor-dialog {
+  width: 560px;
+  max-width: 94vw;
+}
+
+.photo-add-button {
+  margin-top: 8px;
+}
+
+.gallery-image {
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
 }
-
-@media (max-width: 600px) {
-  .brand-logo-box {
-    width: 75px;
-    height: 60px;
-  }
-}
-
-
 </style>
