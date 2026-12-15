@@ -150,9 +150,9 @@ const routes = [
       { path: 'proe4', component: () => import('components/proe4.vue'), name: 'proe4' },
       { path: 'keyboard', component: () => import('components/keyboard.vue'), name: 'keyboard' },
       { path: 'HighFrequencyKnowledge', component: () => import('components/HighFrequencyKnowledge.vue'), name: 'HighFrequencyKnowledge' },
-
       { path: '67Gpanel', component: () => import('components/67Gpanel.vue'), name: '67Gpanel' },
 
+      { path: 'img-map_67G', component: () => import('components/img-map_67G.vue'), name: 'img-map_67G' },
 
 
       // joey 快速管道 ------
