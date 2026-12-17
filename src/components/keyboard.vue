@@ -172,10 +172,10 @@
     </div>
     <hr>
     <br><br><br>
-<!-- ------------ -->
+    <!-- ------------ -->
   </q-page>
- <q-page class="q-pa-md bg-grey-2">
-<div class="q-mx-auto" style="max-width: 1400px">
+  <q-page class="q-pa-md bg-grey-2">
+    <div class="q-mx-auto" style="max-width: 1400px">
 
       <!-- Header -->
       <div class="row items-center justify-between q-mb-md">
@@ -404,11 +404,11 @@ const keys = ref([
   },
   {
     id: 6,
-    label: '/',
+    label: 'el',
     command: '',
-    code: 'NumpadDiv',
-    type: 'normal',
-    description: '數字鍵盤除號'
+    code: 'Delete',
+    type: 'custom',
+    description: '刪除物件'
   },
   {
     id: 7,
@@ -436,13 +436,22 @@ const keys = ref([
     type: 'normal',
     description: 'Home 定位'
   },
+  // {
+  //   id: 10,
+  //   label: 'el',
+  //   command: 'Delete',
+  //   code: 'el',
+  //   type: 'custom',
+  //   description: '刪除物件'
+  //},
+
   {
     id: 10,
-    label: 'el',
-    command: 'Delete',
-    code: 'el',
+    label: 'shift + Up',
+    command: '小放大',
+    code: 'shift + Up',
     type: 'custom',
-    description: '刪除物件'
+    description: '小放大'
   },
   {
     id: 11,
@@ -504,13 +513,21 @@ const keys = ref([
     type: 'custom',
     description: '畫面 Refresh'
   },
+  // {
+  //   id: 18,
+  //   label: '↓',
+  //   command: '',
+  //   code: 'Down',
+  //   type: 'normal',
+  //   description: '方向下鍵'
+  // },
   {
     id: 18,
-    label: '↓',
-    command: '',
-    code: 'Down',
-    type: 'normal',
-    description: '方向下鍵'
+    label: 'shift + Down',
+    command: '小縮小',
+    code: 'scale',
+    type: 'custom',
+    description: '小縮小'
   },
   {
     id: 19,
