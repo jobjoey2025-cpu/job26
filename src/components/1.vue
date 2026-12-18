@@ -1,420 +1,963 @@
 <template>
-  <q-layout view="lHh Lpr lFf" class="pcb-bg">
-    <q-page-container><q-page class="q-pa-sm q-pa-md-md">
-        <div class="wrap">
-          <header class="head">
-            <div>
-              <div class="eyebrow">PCB ENGINEERING / INSPECTION DASHBOARD</div>
-              <div class="text-h5 text-weight-bold">PCB 檢查與異常分析總覽</div>
-              <div class="text-caption text-blue-grey-4">Protel 99 SE · Gerber / Gerbv · GPT / Gemini / Macro</div>
+  <q-layout view="lHh Lpr lFf" class="report-layout">
+    <q-page-container>
+      <q-page class="report-page">
+        <div class="report-shell">
+          <!-- Header -->
+          <header class="hero">
+            <div class="hero-top">
+              <div>
+                <div class="eyebrow">ENGINEERING WORK REPORT</div>
+                <h1>2026 年 11–12 月工作月報</h1>
+                <p class="hero-subtitle">工作成果彙整・專案進度・技術分類</p>
+              </div>
+              <q-chip color="white" text-color="primary" icon="event" class="period-chip">
+                2026/11/11 — 12/17
+              </q-chip>
             </div>
-            <q-chip dense square color="cyan-9" text-color="cyan-1">DENSE · RWD</q-chip>
+            <div class="hero-bottom">
+              <div class="hero-meta">
+                <span>主要專案</span>
+                <strong>崑山德朋電子 Q20261028005</strong>
+              </div>
+              <div class="hero-meta">
+                <span>主要工作方向</span>
+                <strong>PCB 設計｜高頻量測｜機構治具</strong>
+              </div>
+            </div>
           </header>
 
-          <div class="kpis q-mt-sm">
-            <q-card v-for="k in kpis" :key="k.label" flat bordered class="panel"><q-card-section class="q-pa-sm">
-                <div class="text-caption text-blue-grey-4">{{ k.label }}</div>
-                <div class="metric" :class="k.color">{{ k.value }}</div>
-                <div class="text-caption text-blue-grey-5">{{ k.note }}</div>
-              </q-card-section></q-card>
-          </div>
+          <!-- KPI -->
+          <section class="kpi-grid">
+            <q-card flat bordered class="kpi-card">
+              <q-card-section>
+                <div class="kpi-label">工作紀錄期間</div>
+                <div class="kpi-value">37<span>天</span></div>
+                <div class="kpi-note">依日誌日期區間計算</div>
+              </q-card-section>
+            </q-card>
+            <q-card flat bordered class="kpi-card">
+              <q-card-section>
+                <div class="kpi-label">工作大項</div>
+                <div class="kpi-value">05<span>類</span></div>
+                <div class="kpi-note">依工作內容歸納</div>
+              </q-card-section>
+            </q-card>
+            <q-card flat bordered class="kpi-card">
+              <q-card-section>
+                <div class="kpi-label">主要專案</div>
+                <div class="kpi-value">04<span>項</span></div>
+                <div class="kpi-note">PCB、治具、面板、3D</div>
+              </q-card-section>
+            </q-card>
+            <q-card flat bordered class="kpi-card">
+              <q-card-section>
+                <div class="kpi-label">核心成果</div>
+                <div class="kpi-value">V1<span>版</span></div>
+                <div class="kpi-note">PCIe M.2 PCB 初版設計</div>
+              </q-card-section>
+            </q-card>
+          </section>
 
-          <div class="cols q-mt-sm">
-            <q-card flat bordered class="panel">
-              <q-card-section class="panel-title">01 / 檢查工具與能力 <q-badge
-                  color="blue-grey-8">TOOLS</q-badge></q-card-section><q-separator dark />
-              <q-card-section class="q-pa-sm">
-                <div class="tools">
-                  <div v-for="g in toolGroups" :key="g.name" class="tool">
-                    <div class="tool-name">{{ g.name }}</div>
-                    <div v-for="t in g.tasks" :key="t" class="task"><q-icon name="chevron_right" color="cyan-4" />{{ t
-                      }}</div>
+          <!-- Executive summary -->
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <div class="section-kicker">01 / OVERVIEW</div>
+                <h2>工作總覽</h2>
+              </div>
+              <q-badge color="primary" outline>主管摘要</q-badge>
+            </div>
+            <q-card flat bordered class="summary-card">
+              <q-card-section>
+                本期間工作由技術研究逐步轉入實際設計與問題分析，重點涵蓋 PCIe M.2 PCB
+                設計與修正、高頻量測規格研究、3D 機構及裸線治具優化，以及面板加工製程評估。
+                已完成 PCIe M.2 PCB V1 初版繪製與部分問題修正，並建立 PCB 圖面檢查及異常分析流程。
+              </q-card-section>
+            </q-card>
+            <div class="category-grid">
+              <q-card v-for="item in categories" :key="item.id" flat bordered class="category-card">
+                <q-card-section>
+                  <div class="category-top">
+                    <q-avatar :icon="item.icon" :color="item.color" text-color="white" size="42px" />
+                    <q-badge color="grey-2" text-color="grey-8">{{ item.code }}</q-badge>
                   </div>
-                </div>
-                <div class="note q-mt-sm"><b>其他軟體 SOP｜KiCad .kicad_pcb / Altium PCB</b><br />
-                  提供 PCB 原始檔後，可檢查 PAD 中心座標、間距及排列對稱性，以座標分析找出真正不對齊的 PAD，而非只憑視覺猜測。</div>
-              </q-card-section>
-            </q-card>
+                  <div class="category-title">{{ item.title }}</div>
+                  <div class="category-desc">{{ item.description }}</div>
+                  <div class="category-result">{{ item.result }}</div>
+                </q-card-section>
+              </q-card>
+            </div>
+          </section>
 
-            <q-card flat bordered class="panel">
-              <q-card-section class="panel-title">02 / 有效違規紀錄 <q-badge
-                  color="orange-9">FINDINGS</q-badge></q-card-section><q-separator dark />
-              <q-card-section class="q-pa-sm">
-                <q-timeline color="cyan-5" layout="dense" class="timeline">
-                  <q-timeline-entry v-for="f in findings" :key="f.code + f.title" :title="f.code + ' — ' + f.title"
-                    :subtitle="f.detail" :color="f.color" />
-                </q-timeline>
-                <div class="warn"><q-icon name="warning" /><span>DRC 摘要為 31 筆，但可見 Width 明細為 30 筆；請重新輸出報表確認差異。</span>
-                </div>
-              </q-card-section>
-            </q-card>
-          </div>
+          <!-- Monthly reports -->
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <div class="section-kicker">02 / MONTHLY DETAILS</div>
+                <h2>每月工作成果</h2>
+              </div>
+            </div>
+            <div class="month-grid">
+              <q-card flat bordered class="month-card">
+                <q-card-section>
+                  <div class="month-header">
+                    <div>
+                      <div class="section-kicker">NOVEMBER 2026</div>
+                      <h3>11 月｜專案建置與技術研究</h3>
+                    </div>
+                    <q-chip dense color="blue-1" text-color="blue-9">研究・初步設計</q-chip>
+                  </div>
+                  <div class="month-focus">主要工作：崑山德朋電子 Q20261028005</div>
+                  <q-list separator class="work-list">
+                    <q-item v-for="(work, i) in november" :key="i">
+                      <q-item-section avatar>
+                        <q-icon name="check_circle" color="positive" />
+                      </q-item-section>
+                      <q-item-section>
+                        <q-item-label class="work-title">{{ work.title }}</q-item-label>
+                        <q-item-label caption>{{ work.detail }}</q-item-label>
+                      </q-item-section>
+                    </q-item>
+                  </q-list>
+                  <div class="other-work">
+                    <strong>其他工作成果</strong>
+                    <ul>
+                      <li>G97、G105、G108 共 6 個 STEP 實體轉換及修改。</li>
+                      <li>G97-0806 外殼干涉問題修正。</li>
+                      <li>裸線治具優化方向及探針形式研究。</li>
+                      <li>高頻量測基礎知識與 RF 訓練教材研讀。</li>
+                      <li>熟悉 Protel 98、Protel 99 SE、Polar 等工具。</li>
+                    </ul>
+                  </div>
+                </q-card-section>
+              </q-card>
 
-          <q-card flat bordered class="panel q-mt-sm">
-            <q-card-section class="panel-title">
-              <div>03 / DRC 報告摘要<div class="text-caption text-blue-grey-5">PCB(M2)1211_7test.DRC · 2026-12-11 15:36
-                </div>
-              </div><q-chip dense color="deep-orange-10" text-color="orange-2">WIDTH 優先處理</q-chip>
-            </q-card-section><q-separator dark />
-            <q-card-section class="q-pa-sm">
-              <div class="rules">
-                <div v-for="r in rules" :key="r.name" class="rule">
-                  <div class="text-caption text-blue-grey-4">{{ r.name }}</div>
-                  <div class="metric" :class="r.value ? 'text-orange-4' : 'text-positive'">{{ r.value }}</div>
-                  <div class="text-caption text-blue-grey-5">{{ r.note }}</div>
+              <q-card flat bordered class="month-card">
+                <q-card-section>
+                  <div class="month-header">
+                    <div>
+                      <div class="section-kicker">DECEMBER 2026</div>
+                      <h3>12 月｜設計完善與品質檢查</h3>
+                    </div>
+                    <q-chip dense color="green-1" text-color="green-9">修正・驗證準備</q-chip>
+                  </div>
+                  <div class="month-focus">主要工作：PCIe M.2 PCB 設計</div>
+                  <q-list separator class="work-list">
+                    <q-item v-for="(work, i) in december" :key="i">
+                      <q-item-section avatar>
+                        <q-icon name="task_alt" color="positive" />
+                      </q-item-section>
+                      <q-item-section>
+                        <q-item-label class="work-title">{{ work.title }}</q-item-label>
+                        <q-item-label caption>{{ work.detail }}</q-item-label>
+                      </q-item-section>
+                    </q-item>
+                  </q-list>
+                  <div class="other-work">
+                    <strong>其他工作成果</strong>
+                    <ul>
+                      <li>裸線治具：新增滑塊導軌、鐵氟龍底座及壓線模組。</li>
+                      <li>67G 04144 面板：完成初步外觀排版及加工評估。</li>
+                      <li>鋁板加工：評估雷射雕刻、陽極處理、蝕刻填墨等製程。</li>
+                      <li>8U 面板：確認安裝位置、孔位及印刷定位基準。</li>
+                    </ul>
+                  </div>
+                </q-card-section>
+              </q-card>
+            </div>
+          </section>
+
+          <!-- Category detail -->
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <div class="section-kicker">03 / WORK BREAKDOWN</div>
+                <h2>工作大項分類分析</h2>
+              </div>
+            </div>
+            <div class="breakdown-grid">
+              <q-card v-for="item in breakdown" :key="item.title" flat bordered class="breakdown-card">
+                <q-card-section>
+                  <div class="breakdown-head">
+                    <q-avatar :icon="item.icon" color="blue-grey-1" text-color="blue-grey-9" size="38px" />
+                    <div>
+                      <h3>{{ item.title }}</h3>
+                      <div class="breakdown-result">{{ item.result }}</div>
+                    </div>
+                  </div>
+                  <div class="tag-list">
+                    <q-chip v-for="tag in item.tags" :key="tag" dense outline color="blue-grey-7">{{ tag }}</q-chip>
+                  </div>
+                  <p>{{ item.note }}</p>
+                </q-card-section>
+              </q-card>
+            </div>
+          </section>
+
+          <!-- Project tracking -->
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <div class="section-kicker">04 / PROJECT TRACKING</div>
+                <h2>專案進度與後續追蹤</h2>
+              </div>
+            </div>
+            <q-card flat bordered class="table-card">
+              <q-markup-table flat separator="horizontal" class="project-table">
+                <thead>
+                  <tr>
+                    <th class="text-left">專案 / 工作項目</th>
+                    <th class="text-left">目前成果</th>
+                    <th class="text-left">後續工作</th>
+                    <th class="text-left">狀態</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="project in projects" :key="project.name">
+                    <td class="project-name">{{ project.name }}</td>
+                    <td>{{ project.done }}</td>
+                    <td>{{ project.next }}</td>
+                    <td><q-badge :color="project.color" :label="project.status" /></td>
+                  </tr>
+                </tbody>
+              </q-markup-table>
+            </q-card>
+          </section>
+
+          <!-- Summary and next steps -->
+          <section class="section-block final-grid">
+            <div>
+              <div class="section-heading">
+                <div>
+                  <div class="section-kicker">05 / ACHIEVEMENTS</div>
+                  <h2>整體工作成果</h2>
                 </div>
               </div>
-              <div class="note q-mt-sm">Top Layer / Polygon Arc：實際線寬 <b>5 mil</b>，DRC 規則 Min / Max 均為 <b>10
-                  mil</b>（僅達規則的 50%，差 5 mil）。違規對象是 Polygon Arc，不可直接當成 PAD 違規。</div>
-            </q-card-section>
-          </q-card>
-
-          <div class="cols q-mt-sm">
-            <q-card flat bordered class="panel">
-              <q-card-section class="panel-title">04 / 重複座標（各出現 2 次） <q-badge color="orange-9">10
-                  PAIRS</q-badge></q-card-section><q-separator dark />
-              <q-card-section class="q-pa-sm"><q-table dense flat dark hide-bottom :rows="duplicates" :columns="colsXY"
-                  row-key="id" :pagination="{ rowsPerPage: 10 }" class="tbl">
-                  <template v-slot:body-cell-count="p"><q-td :props="p"><q-badge color="orange-9">×
-                        {{ p.value }}</q-badge></q-td></template>
-                </q-table></q-card-section>
-            </q-card>
-            <q-card flat bordered class="panel">
-              <q-card-section class="panel-title">05 / DRC 處理 SOP <q-badge
-                  color="cyan-9">ACTION</q-badge></q-card-section><q-separator dark />
-              <q-card-section class="q-pa-sm"><q-stepper v-model="step" vertical flat dark color="cyan-5"
-                  class="stepper">
-                  <q-step :name="1" title="定位 Polygon Arc" caption="依座標於 Protel 99 SE 定位" :done="step > 1">
-                    確認 Top Layer、Polygon 邊界及 Arc 寬度。<q-stepper-navigation><q-btn dense color="cyan-9" label="下一步"
-                        @click="step = 2" /></q-stepper-navigation>
-                  </q-step>
-                  <q-step :name="2" title="確認規則與設計意圖" caption="勿直接批次改成 10 mil" :done="step > 2">
-                    檢查 Width Rule 適用範圍，確認 5 mil 是否為刻意設計或 Polygon 產生結果。<q-stepper-navigation><q-btn dense color="cyan-9"
-                        label="下一步" @click="step = 3" /><q-btn flat dense label="返回"
-                        @click="step = 1" /></q-stepper-navigation>
-                  </q-step>
-                  <q-step :name="3" title="修正、Rebuild、重跑 DRC" caption="分圖層確認">
-                    必要時調整 Polygon / Arc，執行 Polygon Rebuild，再輸出新 DRC 與 Gerber XOR。<q-stepper-navigation><q-btn flat dense
-                        label="返回" @click="step = 2" /></q-stepper-navigation>
-                  </q-step>
-                </q-stepper></q-card-section>
-            </q-card>
-          </div>
-
-          <q-card flat bordered class="panel q-mt-sm">
-            <q-card-section class="panel-title">
-              <div>06 / 全部可見 Width 座標（20 個不重複位置）<div class="text-caption text-blue-grey-5">單位 mil · 全部為 Polygon Arc 座標，非
-                  PAD 座標
+              <q-card flat bordered class="achievement-card">
+                <q-card-section>
+                  <q-timeline color="primary" layout="dense">
+                    <q-timeline-entry title="PCB 設計與修正" subtitle="PCIe M.2 PCB V1" icon="developer_board">
+                      完成初版繪製，針對 PAD 接地、訊號隔離及鋪銅問題進行修正。
+                    </q-timeline-entry>
+                    <q-timeline-entry title="高頻規格研究" subtitle="PCIe Gen4 / Gen5" icon="query_stats">
+                      整理阻抗、插入損耗、回波損耗、串音及差分對內偏斜等測試項目。
+                    </q-timeline-entry>
+                    <q-timeline-entry title="治具與 3D 結構優化" subtitle="STEP / 裸線治具" icon="precision_manufacturing">
+                      完成模型修改及干涉檢查，提出治具結構優化方向。
+                    </q-timeline-entry>
+                    <q-timeline-entry title="面板加工評估" subtitle="67G 04144 / 8U 面板" icon="grid_view">
+                      完成初步排版、孔位定位及加工製程可行性評估。
+                    </q-timeline-entry>
+                  </q-timeline>
+                </q-card-section>
+              </q-card>
+            </div>
+            <div>
+              <div class="section-heading">
+                <div>
+                  <div class="section-kicker">06 / NEXT ACTIONS</div>
+                  <h2>下一階段工作重點</h2>
                 </div>
               </div>
-              <q-input v-model="filter" dense dark outlined color="cyan-5" placeholder="搜尋 X / Y"
-                style="max-width:170px"><template v-slot:prepend><q-icon name="search" /></template></q-input>
-            </q-card-section><q-separator dark />
-            <q-card-section class="q-pa-sm"><q-table dense flat dark :rows="coordinates" :columns="allCols" row-key="id"
-                :filter="filter" :pagination="{ rowsPerPage: 10 }" class="tbl">
-                <template v-slot:body-cell-count="p"><q-td :props="p"><q-badge
-                      :color="p.value === 2 ? 'orange-9' : 'blue-grey-8'">{{ p.value }} 次</q-badge></q-td></template>
-              </q-table></q-card-section>
-          </q-card>
-          <footer>檢查流程：原始 PCB / DRC → Polygon Rebuild → Gerber 分層檢查 → XOR → PAD 座標驗證 → 修正複查</footer>
+              <q-card flat bordered class="next-card">
+                <q-card-section>
+                  <div v-for="(task, i) in nextActions" :key="task" class="next-task">
+                    <q-avatar size="28px" color="blue-1" text-color="primary">{{ i + 1 }}</q-avatar>
+                    <span>{{ task }}</span>
+                  </div>
+                  <q-separator class="q-my-md" />
+                  <div class="note-box">
+                    <q-icon name="info" color="primary" size="20px" />
+                    <span>本報告依工作日誌內容歸納；原始紀錄未提供各項實際工時，因此不推算工時占比或工作效率。</span>
+                  </div>
+                </q-card-section>
+              </q-card>
+            </div>
+          </section>
+
+          <footer class="report-footer">
+            <span>工作月報｜2026 年 11–12 月</span>
+            <span>資料來源：JOEY 工作日誌_20261217</span>
+          </footer>
         </div>
-      </q-page></q-page-container>
+
+        <q-page-sticky position="bottom-right" :offset="[22, 22]">
+          <q-btn round color="primary" icon="print" size="lg" @click="printReport">
+            <q-tooltip>列印 / 匯出 PDF</q-tooltip>
+          </q-btn>
+        </q-page-sticky>
+      </q-page>
+    </q-page-container>
   </q-layout>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-const step = ref(1)
-const filter = ref('')
+const categories = [
+  {
+    id: 1, code: 'A', icon: 'developer_board', color: 'blue-7',
+    title: 'PCB 電路設計與 Layout',
+    description: 'PCB CAD、各層佈線、GND 鋪銅、PAD / Net 與 Connector 設計。',
+    result: '成果｜PCIe M.2 PCB V1 設計及修改'
+  },
+  {
+    id: 2, code: 'B', icon: 'query_stats', color: 'teal-7',
+    title: '高頻量測與訊號完整性',
+    description: 'PCIe 規格、差動阻抗、Insertion Loss、Return Loss、NEXT。',
+    result: '成果｜建立高頻測試規格及阻抗設計概念'
+  },
+  {
+    id: 3, code: 'C', icon: 'precision_manufacturing', color: 'deep-orange-7',
+    title: '3D 機構與測試治具',
+    description: 'STEP 模型修改、干涉檢查、裸線治具及壓線模組。',
+    result: '成果｜3D 模型修改及治具結構優化'
+  },
+  {
+    id: 4, code: 'D', icon: 'rule', color: 'indigo-7',
+    title: 'PCB 工具與品質檢查',
+    description: 'Protel、Gerber、Gerbv、XOR 比對、DRC 與異常分析。',
+    result: '成果｜建立 PCB 圖面檢查及異常分析流程'
+  },
+  {
+    id: 5, code: 'E', icon: 'view_quilt', color: 'brown-7',
+    title: '面板設計與加工評估',
+    description: '面板排版、孔位定位、鋁板加工及表面處理。',
+    result: '成果｜面板外觀及加工製程初步評估'
+  }
+]
 
-// 所有可編輯內容集中於 JavaScript 陣列。
-const kpis = [
-  { label: 'DRC 摘要違規', value: '31', note: '報表摘要數；待核對', color: 'text-orange-4' },
-  { label: '可見 Width 明細', value: '30', note: 'Top Layer / Polygon Arc', color: 'text-orange-4' },
-  { label: '不重複座標', value: '20', note: '10 個座標各重複 2 次', color: 'text-cyan-3' },
-  { label: 'Short / Clearance', value: '0 / 0', note: '本次報告未檢出', color: 'text-positive' }
+const november = [
+  { title: 'Docking Plug PCB 初版繪製', detail: '進行初步 CAD 設計。' },
+  { title: 'PCIe Gen4 / M.2 規格研讀', detail: '整理五大量測項目及客戶需求。' },
+  { title: 'Polar 差動阻抗試算', detail: '建立 W/S 線寬、線距規劃。' },
+  { title: 'PCB Top / Mid Layer 佈線', detail: '推進各層 PCB 設計。' },
+  { title: 'GND Netlist、Polygon、KeepOut', detail: '建立接地與鋪銅設計流程。' },
+  { title: 'Gerber 圖層辨識及輸出規劃', detail: '建立 PCB 圖層管理概念。' }
 ]
-const toolGroups = [
-  { name: 'Protel 99 SE / 98', tasks: ['內建 Speed 檢查工具', 'DRC 規則檢查', 'Polygon Rebuild', '短路檢查（ESP）', 'Move Polygon Vertices → 分圖層 Rebuild'] },
-  { name: 'Gerber / Gerbv', tasks: ['圖層比對', 'XOR 圖層比對', '人工視覺檢查', '確認 Miss / 未重鋪及 Gerber 偏移'] },
-  { name: 'GPT / Gemini / Macro', tasks: ['資料分析與自動化', 'ASCII / BAS 文字分析', 'PAD 座標比對', 'CSV 異常報告', '輸出 Spread / Run DRC / Board Info 文字檔', 'Gemini 廣泛探索；GPT 精準整理'] }
+
+const december = [
+  { title: 'Connector 端及金手指端重繪', detail: '完成 PCB V1 初版繪製。' },
+  { title: 'PAD 漏接 GND、Signal Load 隔離', detail: '執行電氣問題修改。' },
+  { title: '電阻豬尾巴、金手指與 GND 切齊', detail: '完成圖面修正。' },
+  { title: 'Gerber 輸出層檢查', detail: '確認圖層及初步輸出內容。' },
+  { title: 'PAD 座標、短路、Polygon 分析', detail: '建立異常檢查方法。' },
+  { title: 'Protel 指令、Gerbv、XOR', detail: '熟悉圖面比對流程。' }
 ]
-const findings = [
-  { code: 'ESP', title: '接地錯誤', detail: '回到網路屬性確認接地狀態。', color: 'orange' },
-  { code: 'XOR', title: 'Miss / 沒有重鋪', detail: '分圖層檢查 Polygon 是否完成重鋪。', color: 'cyan' },
-  { code: 'XOR', title: '中點未對準', detail: '以視覺檢查及座標量測交叉確認。', color: 'cyan' },
-  { code: 'XOR', title: 'Gerber 偏移', detail: '檢查圖層原點、輸出及疊圖位置。', color: 'cyan' },
-  { code: 'DRC', title: 'Top Layer 線寬不足', detail: '可見 30 筆 Polygon Arc；實際 5 mil，規則 10 mil。', color: 'deep-orange' },
-  { code: 'DRC', title: 'PAD 數量（少數）', detail: '需與 PCB 原始檔或 Board Info 比對；本 DRC 未提供缺少 PAD 座標。', color: 'orange' }
+
+const breakdown = [
+  {
+    title: 'PCB 電路設計與 Layout', icon: 'developer_board',
+    result: '核心成果：PCIe M.2 PCB V1 設計及修改',
+    tags: ['PCB CAD', 'Top / Mid Layer', 'GND Polygon', 'PAD / Net', 'KeepOut', 'Connector'],
+    note: '執行 PCB 繪製、佈線、接地鋪銅及連接器相關設計，並針對圖面與電氣問題進行調整。'
+  },
+  {
+    title: '高頻量測與訊號完整性分析', icon: 'query_stats',
+    result: '核心成果：建立 PCIe 高頻測試規格及阻抗設計概念',
+    tags: ['PCIe Gen4 / Gen5', 'Differential Impedance', 'Insertion Loss', 'Return Loss', 'NEXT', 'Skew', 'Polar'],
+    note: '研讀 PCIe 規格與高頻量測項目，理解差動線路、阻抗規劃及測試指標之間的關聯。'
+  },
+  {
+    title: '3D 機構與測試治具設計', icon: 'precision_manufacturing',
+    result: '核心成果：完成 3D 模型修改及治具結構優化',
+    tags: ['STEP', 'G97', 'G105', 'G108', '干涉檢查', '滑塊導軌', '壓線模組'],
+    note: '進行 STEP 模型轉換與修改、外殼干涉修正，並研究裸線治具的導引、固定及壓線結構。'
+  },
+  {
+    title: 'PCB 工具與品質檢查', icon: 'rule',
+    result: '核心成果：建立 PCB 圖面檢查及異常分析流程',
+    tags: ['Protel 98', 'Protel 99 SE', 'Gerber', 'Gerbv', 'XOR', 'DRC', 'Polygon'],
+    note: '使用 PCB 設計及檢視工具進行圖層管理、輸出檢查、版本比對與設計異常分析。'
+  },
+  {
+    title: '面板設計與加工製程評估', icon: 'view_quilt',
+    result: '核心成果：完成面板外觀及加工製程初步評估',
+    tags: ['67G 04144', '8U 面板', '鋁板', '陽極處理', '雷射雕刻', '蝕刻填墨'],
+    note: '進行面板排版、安裝孔位及印刷定位確認，並評估鋁板表面處理與加工方式。'
+  }
 ]
-const rules = [
-  { name: 'Broken-Net', value: 0, note: '未檢出' },
-  { name: 'Short-Circuit', value: 0, note: '未檢出' },
-  { name: 'Clearance', value: 0, note: 'Gap 4.7 mil' },
-  { name: 'Width', value: 30, note: '可見明細筆數' }
+
+const projects = [
+  {
+    name: 'PCIe M.2 PCB',
+    done: 'V1 繪製及部分問題修正',
+    next: 'DRC、阻抗與 Gerber 驗證',
+    status: '持續進行', color: 'primary'
+  },
+  {
+    name: '裸線測試治具',
+    done: '3D 結構優化方向及模組規劃',
+    next: '機構細節與實際裝配確認',
+    status: '設計評估', color: 'orange-8'
+  },
+  {
+    name: '67G 04144 面板',
+    done: '面板排版及加工方式初步評估',
+    next: '加工製程、尺寸與表面處理確認',
+    status: '待確認', color: 'grey-7'
+  },
+  {
+    name: 'G97 / G105 / G108',
+    done: 'STEP 模型轉換、修改及干涉修正',
+    next: '依後續需求確認模型版本',
+    status: '階段完成', color: 'positive'
+  }
 ]
-const duplicates = [
-  { id: 1, x: '2648.622', y: '2841.870', count: 2 },
-  { id: 2, x: '2789.768', y: '2896.535', count: 2 },
-  { id: 3, x: '2781.496', y: '2848.064', count: 2 },
-  { id: 4, x: '2786.738', y: '2833.661', count: 2 },
-  { id: 5, x: '2756.212', y: '2798.509', count: 2 },
-  { id: 6, x: '2820.866', y: '2772.964', count: 2 },
-  { id: 7, x: '2560.039', y: '2841.870', count: 2 },
-  { id: 8, x: '2427.165', y: '2848.064', count: 2 },
-  { id: 9, x: '2418.894', y: '2896.536', count: 2 },
-  { id: 10, x: '2387.795', y: '2772.964', count: 2 }
+
+const nextActions = [
+  '持續完成 PCIe M.2 PCB DRC 檢查與設計修正。',
+  '確認 PCB 疊構、線寬線距及差動阻抗，安排高頻特性驗證。',
+  '完成 Gerber 各層檢查，確認輸出資料與 PCB 版本一致。',
+  '確認裸線治具結構尺寸、材料及實際裝配可行性。',
+  '確認 67G 04144 / 8U 面板加工方式、孔位及表面處理規格。'
 ]
-const coordinates = [
-  { id: 1, x: '1224.878', y: '2356.744', count: 1 },
-  { id: 2, x: '3063.976', y: '2790.802', count: 1 },
-  { id: 3, x: '2894.685', y: '2814.424', count: 1 },
-  { id: 4, x: '2761.110', y: '2851.694', count: 1 },
-  { id: 5, x: '2741.425', y: '2851.694', count: 1 },
-  { id: 6, x: '2648.622', y: '2841.870', count: 2 },
-  { id: 7, x: '2789.768', y: '2896.535', count: 2 },
-  { id: 8, x: '2781.496', y: '2848.064', count: 2 },
-  { id: 9, x: '2786.738', y: '2833.661', count: 2 },
-  { id: 10, x: '2756.212', y: '2798.509', count: 2 },
-  { id: 11, x: '2820.866', y: '2772.964', count: 2 },
-  { id: 12, x: '2560.039', y: '2841.870', count: 2 },
-  { id: 13, x: '2465.835', y: '2851.694', count: 1 },
-  { id: 14, x: '2427.165', y: '2848.064', count: 2 },
-  { id: 15, x: '2418.894', y: '2896.536', count: 2 },
-  { id: 16, x: '2452.450', y: '2798.509', count: 1 },
-  { id: 17, x: '2421.923', y: '2833.661', count: 1 },
-  { id: 18, x: '2446.150', y: '2851.694', count: 1 },
-  { id: 19, x: '2243.110', y: '2790.802', count: 1 },
-  { id: 20, x: '2387.795', y: '2772.964', count: 2 }
-]
-const colsXY = [
-  { name: 'x', label: 'X (mil)', field: 'x', align: 'left' },
-  { name: 'y', label: 'Y (mil)', field: 'y', align: 'left' },
-  { name: 'count', label: '次數', field: 'count', align: 'right' }
-]
-const allCols = [{ name: 'id', label: '#', field: 'id', align: 'left' }, ...colsXY]
+
+function printReport() {
+  window.print()
+}
 </script>
 
 <style>
-.pcb-bg {
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  color: #1f2937;
+  background: #f3f6fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.report-layout {
+  background: #f3f6fb;
+}
+
+.report-page {
   min-height: 100vh;
-  color: #e4efff;
-  background: radial-gradient(ellipse at 12% 0%, #12345a 0, #09182c 44%, #06101e 100%)
+  padding: 30px 22px 54px;
 }
 
-.wrap {
-  max-width: 1440px;
-  margin: auto
+.report-shell {
+  width: min(1240px, 100%);
+  margin: 0 auto;
 }
 
-.head {
+.hero {
+  color: #fff;
+  padding: 34px 38px 28px;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #102b50 0%, #174c78 58%, #147d91 100%);
+  box-shadow: 0 14px 34px rgba(19, 58, 91, .18);
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.eyebrow,
+.section-kicker {
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  font-weight: 800;
+  opacity: .75;
+}
+
+.hero h1 {
+  font-size: clamp(27px, 4vw, 40px);
+  line-height: 1.25;
+  margin: 10px 0 7px;
+  font-weight: 800;
+}
+
+.hero-subtitle {
+  margin: 0;
+  color: rgba(255, 255, 255, .78);
+  font-size: 14px;
+}
+
+.period-chip {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hero-bottom {
+  display: flex;
+  gap: 54px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, .2);
+}
+
+.hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hero-meta span {
+  font-size: 11px;
+  color: rgba(255, 255, 255, .68);
+}
+
+.hero-meta strong {
+  font-size: 14px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 20px 0 34px;
+}
+
+.kpi-card {
+  border-radius: 15px;
+  background: #fff;
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.kpi-value {
+  margin-top: 7px;
+  font-size: 31px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #173f68;
+}
+
+.kpi-value span {
+  font-size: 14px;
+  margin-left: 4px;
+  color: #64748b;
+}
+
+.kpi-note {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.section-block {
+  margin-top: 34px;
+}
+
+.section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid #24496b;
-  border-radius: 10px;
-  background: linear-gradient(110deg, #10304f, #08182b)
+  margin-bottom: 15px;
 }
 
-.eyebrow {
-  color: #5ddcff;
-  font-size: 10px;
-  letter-spacing: 2px;
-  font-weight: 700
-}
-
-.panel {
-  background: rgba(9, 25, 44, .96);
-  border-color: #24425f !important;
-  border-radius: 9px
-}
-
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px
-}
-
-.metric {
-  font-size: 25px;
-  line-height: 1.15;
+.section-heading h2 {
+  font-size: 22px;
+  margin: 4px 0 0;
   font-weight: 800;
-  margin: 3px 0;
-  font-variant-numeric: tabular-nums
+  color: #172f4b;
 }
 
-.cols {
+.section-kicker {
+  color: #5d7d9b;
+  opacity: 1;
+}
+
+.summary-card {
+  border-radius: 14px;
+  line-height: 1.9;
+  color: #475569;
+  background: #fff;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.category-card {
+  border-radius: 14px;
+  background: #fff;
+  min-width: 0;
+}
+
+.category-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.category-title {
+  margin-top: 13px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #203b58;
+}
+
+.category-desc {
+  min-height: 64px;
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #64748b;
+}
+
+.category-result {
+  border-top: 1px solid #e8eef4;
+  margin-top: 10px;
+  padding-top: 10px;
+  font-size: 11px;
+  line-height: 1.6;
+  font-weight: 700;
+  color: #176b78;
+}
+
+.month-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px
+  gap: 16px;
 }
 
-.panel-title {
+.month-card {
+  border-radius: 16px;
+  background: #fff;
+}
+
+.month-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.month-header h3 {
+  font-size: 17px;
+  margin: 5px 0 0;
+  color: #203b58;
+  font-weight: 800;
+}
+
+.month-focus {
+  margin: 16px 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f0f6fb;
+  color: #285777;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.work-list .q-item {
+  min-height: 54px;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.work-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.q-item__label--caption {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #8492a6;
+}
+
+.other-work {
+  margin-top: 15px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 12px;
+  color: #526174;
+  line-height: 1.8;
+}
+
+.other-work strong {
+  color: #29445f;
+}
+
+.other-work ul {
+  margin: 7px 0 0;
+  padding-left: 18px;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.breakdown-card {
+  border-radius: 14px;
+  background: #fff;
+}
+
+.breakdown-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 11px;
-  color: #a9eaff;
-  font-size: 13px;
-  font-weight: 800
+  gap: 12px;
 }
 
-.tools {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px
-}
-
-.tool {
-  padding: 8px;
-  border: 1px solid #234767;
-  border-radius: 7px;
-  background: #0b2037;
-  min-width: 0
-}
-
-.tool-name {
-  color: #6fe0ff;
-  font-size: 12px;
+.breakdown-head h3 {
+  margin: 0;
+  font-size: 14px;
   font-weight: 800;
-  padding-bottom: 5px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid #24445f
+  color: #263f59;
 }
 
-.task {
+.breakdown-result {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #168071;
+  font-weight: 700;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 13px 0 8px;
+}
+
+.breakdown-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.table-card {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.project-table th {
+  background: #f1f5f9;
+  color: #50647a;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 13px 15px;
+}
+
+.project-table td {
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #526174;
+  padding: 13px 15px;
+}
+
+.project-name {
+  font-weight: 800;
+  color: #29445f !important;
+  min-width: 130px;
+}
+
+.final-grid {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.achievement-card,
+.next-card {
+  height: calc(100% - 52px);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.achievement-card .q-timeline__title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #29445f;
+}
+
+.achievement-card .q-timeline__subtitle {
+  font-size: 11px;
+  color: #8492a6;
+}
+
+.achievement-card .q-timeline__content {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #64748b;
+}
+
+.next-task {
   display: flex;
   align-items: flex-start;
-  gap: 3px;
-  color: #d2e2f3;
-  font-size: 11px;
-  line-height: 1.45;
-  margin: 3px 0
+  gap: 10px;
+  padding: 10px 0;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.7;
 }
 
-.note {
-  padding: 7px 9px;
-  border-radius: 6px;
-  font-size: 11px;
-  line-height: 1.5;
-  color: #cce7fa;
-  background: #102c46;
-  border-left: 3px solid #28c4e8
+.next-task span {
+  padding-top: 3px;
 }
 
-.warn {
+.note-box {
   display: flex;
-  gap: 7px;
-  padding: 7px 9px;
-  border-radius: 6px;
+  align-items: flex-start;
+  gap: 8px;
+  color: #718096;
   font-size: 11px;
-  line-height: 1.5;
-  color: #ffd8a8;
-  background: #382719;
-  border: 1px solid #704820
+  line-height: 1.7;
 }
 
-.timeline {
-  padding: 0
-}
-
-.timeline .q-timeline__content {
-  padding-bottom: 5px
-}
-
-.timeline .q-timeline__title {
-  font-size: 12px;
-  font-weight: 700
-}
-
-.timeline .q-timeline__subtitle {
-  font-size: 10px;
-  opacity: .8
-}
-
-.rules {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px
-}
-
-.rule {
-  padding: 8px;
-  border: 1px solid #254764;
-  border-radius: 7px;
-  background: #0c2138
-}
-
-.tbl {
-  background: transparent
-}
-
-.tbl th {
-  color: #8eddf4;
+.report-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 35px;
+  padding-top: 15px;
+  border-top: 1px solid #dce4ed;
+  color: #94a3b8;
   font-size: 11px;
-  font-weight: 800
 }
 
-.tbl td {
-  color: #e0ebf8;
-  font-size: 11px;
-  padding: 4px 8px
-}
-
-.stepper {
-  background: transparent
-}
-
-.stepper .q-stepper__step-inner {
-  padding: 4px 0 8px 22px;
-  font-size: 11px;
-  line-height: 1.5
-}
-
-.stepper .q-stepper__title {
-  font-size: 12px;
-  font-weight: 700
-}
-
-.stepper .q-stepper__caption {
-  font-size: 10px
-}
-
-footer {
-  color: #7894ae;
-  font-size: 10px;
-  text-align: center;
-  padding: 9px;
-  border-top: 1px solid #1c3852;
-  margin-top: 8px
-}
-
-@media(max-width:800px) {
-  .cols {
-    grid-template-columns: 1fr
+@media (max-width: 900px) {
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .tools {
-    grid-template-columns: 1fr
+  .category-desc {
+    min-height: auto;
+  }
+
+  .month-grid {
+    grid-template-columns: 1fr;
   }
 }
 
-@media(max-width:520px) {
-
-  .kpis,
-  .rules {
-    grid-template-columns: repeat(2, minmax(0, 1fr))
+@media (max-width: 640px) {
+  .report-page {
+    padding: 14px 10px 36px;
   }
 
-  .head {
-    align-items: flex-start
+  .hero {
+    padding: 25px 21px;
+    border-radius: 16px;
   }
 
-  .head .text-h5 {
-    font-size: 19px
+  .hero-top {
+    flex-direction: column;
+  }
+
+  .hero-bottom {
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+
+  .kpi-card .q-card__section {
+    padding: 13px;
+  }
+
+  .kpi-value {
+    font-size: 27px;
+  }
+
+  .category-grid,
+  .breakdown-grid,
+  .final-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading h2 {
+    font-size: 19px;
+  }
+
+  .month-header {
+    flex-direction: column;
+  }
+
+  .project-table {
+    min-width: 680px;
+  }
+
+  .table-card {
+    overflow-x: auto;
+  }
+
+  .report-footer {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body,
+  .report-layout,
+  .report-page {
+    background: #fff !important;
+  }
+
+  .report-page {
+    padding: 0;
+  }
+
+  .report-shell {
+    width: 100%;
+  }
+
+  .hero {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    box-shadow: none;
+  }
+
+  .q-page-sticky {
+    display: none !important;
+  }
+
+  .section-block,
+  .month-card,
+  .breakdown-card,
+  .achievement-card,
+  .next-card {
+    break-inside: avoid;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .month-grid,
+  .breakdown-grid,
+  .final-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .q-card {
+    box-shadow: none !important;
   }
 }
 </style>
